@@ -35,7 +35,7 @@ The digital twin only calculates a timeline. It contains no malware, exploits or
 - **`.env` holds the secrets.** Use a secret manager in production. If the project folder syncs to a cloud drive, so does `.env`.
 - **Uploaded files are not scanned for malware.** Treat downloaded evidence as dangerous and open it on an isolated computer.
 - **Ending access does not recall copies** that recipients already made.
-- **HTTPS is not included.** Put a reverse proxy with a certificate in front and set `COOKIE_SECURE=true`. All ports are open to this computer only.
+- **HTTPS is not included.** Put a reverse proxy with a certificate in front and set `COOKIE_SECURE=true`. All ports are open to this computer only. The optional `tunnel` service is the exception: it makes the site public while it runs.
 - **Demo mode publishes its passwords.** Never use it with real information. Outside demo mode, the demo accounts cannot sign in.
 - **The first visitor to an empty platform becomes its administrator.** Do the first setup before other computers can reach the site. It works only once.
 - **There is no second sign-in factor and no password reset by email.** An administrator sets a new password.

@@ -50,6 +50,18 @@ DEMO_MODE=false                               # demo: true
 
 The Attack Digital Twin is a training simulation in both modes and is labelled SIMULATION.
 
+### Share the demo with a temporary public link
+
+This opens the site on your computer to anyone who has the link, through a free [Cloudflare quick tunnel](https://developers.cloudflare.com/cloudflare-one/connections/connect-networks/do-more-with-tunnels/trycloudflare/). It needs no account. Use it only in demo mode, and set `COOKIE_SECURE=true` in `.env` first.
+
+```bash
+docker compose --profile share up -d tunnel      # start sharing
+docker compose --profile share logs tunnel       # shows the link: use the last trycloudflare.com address
+docker compose --profile share stop tunnel       # stop sharing
+```
+
+The link works while your computer and Docker are running, and it changes at every start. The demo password is public, so anyone with the link can sign in, also as the administrator. Stop sharing when you are done.
+
 ### Where the live data comes from
 
 The feed is the [Known Exploited Vulnerabilities catalogue](https://www.cisa.gov/known-exploited-vulnerabilities-catalog) published by CISA, the US cybersecurity agency, under CC0 1.0. It is free and needs no key. The server downloads it every six hours and sends nothing about you. CISA does not endorse this project. Set `THREAT_FEED=false` to turn it off.
