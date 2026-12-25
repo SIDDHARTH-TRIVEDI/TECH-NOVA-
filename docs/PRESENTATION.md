@@ -1,0 +1,46 @@
+# Hackathon presentation
+
+A six-minute demo that follows one fictional phishing campaign from the first report to protected evidence.
+
+## Before you start
+
+- Switch to demo mode, as described under **Live and demo** in the [README](../README.md). Live mode has no scenario to show.
+- Start the Docker version, so the blockchain is real. The Chain of Custody page must say **Hyperledger Besu (permissioned network)**.
+- Sign in as the administrator, open **Demo & Testing Centre** and select **Reset demo data**.
+- Open two browser windows, one of them private, so you can use two roles without signing out.
+- Set the browser zoom to 110 to 125 percent for a projector.
+
+## The story
+
+| Time | Role | Show | Say |
+|---|---|---|---|
+| 0:00 | none | The landing page. Change one character in the text under "Change one character". | "Banks, hospitals and universities are attacked by the same campaigns, but each sees only its own part. And digital evidence is only useful if you can show it was not changed." |
+| 0:45 | Security officer | **AI Intelligence Copilot > Use a sample > Analyse** | "Every point in this score has a reason you can read. This domain was already reported by others." |
+| 1:30 | Police | **Threat Relationship Graph**, then the first connection | "Three organizations, one domain, one sender, one file. The platform explains the link, and says that it does not prove who did it." |
+| 2:15 | Police | **Emergency Coordination > Paper Lantern joint response** | "Four organizations share one plan, and everyone can see who does what." |
+| 3:00 | Police | **Tamper Detection Lab**: use the sample file, verify it, change one byte, verify the copy | "One byte is different, and the whole fingerprint changes. The original is untouched." |
+| 4:00 | Police | **Chain of Custody > Show proof** | "Every handover is signed, linked to the one before, and recorded on a private blockchain. Only hashes are stored there." |
+| 4:45 | Police | **Attack Digital Twin**: play it, turn on multi-factor authentication, play it again | "Now we can see what one defence changes. This is only a calculation, so nothing is attacked." |
+| 5:30 | Administrator | **Demo & Testing Centre > Run all tests** | "These six tests run the real code, right now." |
+
+If you have little time, show the graph, the tamper lab and the test centre.
+
+## Likely questions
+
+**Is this connected to CERT-In or the police?** No. It is a prototype with fictional data.
+
+**Is it really AI?** By default it is a transparent rule engine, and the app says so. A Gemini or local Ollama model can add an opinion, which is always labelled.
+
+**Why a blockchain?** A database administrator can change a database. Organizations that each run a validator can detect such a change together. The demo has one validator, so it shows the method but not yet that protection.
+
+**Is the evidence admissible in court?** That is a legal decision. The platform shows that a file has not changed since it was recorded. It cannot show that the file was genuine when it was collected.
+
+**What happens when the blockchain is offline?** Evidence is still accepted and marked "Waiting for ledger". Checks say "Not confirmed" instead of passing.
+
+**What would you build next?** Validators at several organizations, signing keys held by each person, malware scanning of uploads, and exchange in the STIX/TAXII standards.
+
+## If something fails
+
+- **No internet:** the app works offline once it is built. Only the API documentation page and Gemini need a connection.
+- **Strange data:** reset the demo data. It takes a few seconds.
+- **Docker does not start:** use `scripts/start-local`. Say that it uses the development ledger, not a blockchain.

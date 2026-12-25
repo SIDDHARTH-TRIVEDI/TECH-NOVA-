@@ -1,0 +1,106 @@
+{
+  "compiler": "0.8.39+commit.ce47f2c8.Emscripten.clang",
+  "abi": [
+    {
+      "inputs": [],
+      "stateMutability": "nonpayable",
+      "type": "constructor"
+    },
+    {
+      "inputs": [],
+      "name": "AlreadyRecorded",
+      "type": "error"
+    },
+    {
+      "inputs": [],
+      "name": "NotOwner",
+      "type": "error"
+    },
+    {
+      "anonymous": false,
+      "inputs": [
+        {
+          "indexed": true,
+          "internalType": "bytes32",
+          "name": "evidenceId",
+          "type": "bytes32"
+        },
+        {
+          "indexed": false,
+          "internalType": "bytes32",
+          "name": "sha256Hash",
+          "type": "bytes32"
+        },
+        {
+          "indexed": false,
+          "internalType": "uint64",
+          "name": "recordedAt",
+          "type": "uint64"
+        }
+      ],
+      "name": "EvidenceRecorded",
+      "type": "event"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "bytes32",
+          "name": "evidenceId",
+          "type": "bytes32"
+        }
+      ],
+      "name": "get",
+      "outputs": [
+        {
+          "internalType": "bytes32",
+          "name": "sha256Hash",
+          "type": "bytes32"
+        },
+        {
+          "internalType": "uint64",
+          "name": "recordedAt",
+          "type": "uint64"
+        },
+        {
+          "internalType": "uint64",
+          "name": "blockNumber",
+          "type": "uint64"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    },
+    {
+      "inputs": [],
+      "name": "owner",
+      "outputs": [
+        {
+          "internalType": "address",
+          "name": "",
+          "type": "address"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "bytes32",
+          "name": "evidenceId",
+          "type": "bytes32"
+        },
+        {
+          "internalType": "bytes32",
+          "name": "sha256Hash",
+          "type": "bytes32"
+        }
+      ],
+      "name": "record",
+      "outputs": [],
+      "stateMutability": "nonpayable",
+      "type": "function"
+    }
+  ],
+  "bytecode": "60a0604052348015600f57600080fd5b50336080526080516102b761003560003960008181604b015261010e01526102b76000f3fe608060405234801561001057600080fd5b50600436106100415760003560e01c80638da5cb5b146100465780638eaa6ac01461008a578063cda1c3b9146100ee575b600080fd5b61006d7f000000000000000000000000000000000000000000000000000000000000000081565b6040516001600160a01b0390911681526020015b60405180910390f35b6100c8610098366004610246565b60009081526020819052604090208054600190910154909167ffffffffffffffff80831692600160401b90041690565b6040805193845267ffffffffffffffff9283166020850152911690820152606001610081565b6101016100fc36600461025f565b610103565b005b336001600160a01b037f0000000000000000000000000000000000000000000000000000000000000000161461014c576040516330cd747160e01b815260040160405180910390fd5b60008281526020819052604090206001015467ffffffffffffffff16156101865760405163081da57f60e11b815260040160405180910390fd5b6040805160608101825282815267ffffffffffffffff428181166020808501918252438416858701908152600089815291829052908690209451855590516001909401805491518416600160401b026fffffffffffffffffffffffffffffffff199092169490931693909317929092179055905183917f0782396be1653ab65457f6334298e8cd1402660acdcde642444d5efb2314173a9161023a9185825267ffffffffffffffff16602082015260400190565b60405180910390a25050565b60006020828403121561025857600080fd5b5035919050565b6000806040838503121561027257600080fd5b5050803592602090910135915056fea2646970667358221220857ac17223bf07927a119e2e03c381c203ef1577ed871ca9a299a92f21af4dca64736f6c63430008270033"
+}

@@ -1,0 +1,69 @@
+# Testing
+
+| Check | Command | Needs |
+|---|---|---|
+| API: unit and integration tests | `cd backend`, then `python -m pytest` | `pip install -r requirements-dev.txt` |
+| Website: unit tests | `cd frontend`, then `npm test` | `npm ci` |
+| Website: types, style and build | `npm run typecheck`, `npm run lint`, `npm run build` | |
+| Whole app in a real browser | `npm run e2e` | The running app and Google Chrome |
+| Live mode in a real browser | `npm run e2e:live` | An empty throwaway installation in live mode, and Google Chrome |
+| Built-in demonstration | **Demo & Testing Centre > Run all tests** | The running app |
+
+## API tests on PostgreSQL and Besu
+
+By default the API tests use SQLite and the development ledger. To test what Docker uses, start the two services and give their addresses:
+
+```bash
+docker compose up -d --wait postgres besu
+cd backend
+TEST_POSTGRES_URL="postgresql+pg8000://sentinel:<POSTGRES_PASSWORD from .env>@127.0.0.1:5442/sentinel" \
+TEST_BESU_URL=http://127.0.0.1:8555 python -m pytest
+```
+
+The tests create their own databases and their own contract. They do not touch the app's records.
+
+## Browser tests
+
+These flows need demo mode (`DEMO_MODE=true`).
+
+```bash
+cd frontend
+npm run e2e                                      # the app on http://127.0.0.1:5173
+BASE_URL=http://localhost:8080 npm run e2e       # Docker
+npm run e2e -- evidence                          # only flows with this word in the name
+```
+
+In PowerShell, set the address first: `$env:BASE_URL = 'http://localhost:8080'`.
+
+**The last flow resets the demo data.** It deletes all cases, so never run this against records you want to keep.
+
+The eleven flows cover sign-in and search, reporting, the copilot, evidence and custody transfer, tamper detection, the digital twin, sharing, emergency rooms, the graph and map, forensic reports, and the demo centre. They also fail when a page logs an error.
+
+### Live mode
+
+`e2e:live` starts at the very first visit: it creates the administrator, opens every page, adds an organization and a person, and reports an incident. It also fails when a page shows demo content. Because it creates records, use a separate installation:
+
+```bash
+sed 's/^DEMO_MODE=.*/DEMO_MODE=false/; /^COMPOSE_PROJECT_NAME=/d' .env > /tmp/check.env
+printf 'WEB_PORT=8090\nPOSTGRES_PORT=5452\nBESU_PORT=8565\n' >> /tmp/check.env
+docker compose -p sentinel-check --env-file /tmp/check.env up -d --build --wait
+(cd frontend && BASE_URL=http://localhost:8090 npm run e2e:live)
+docker compose -p sentinel-check --env-file /tmp/check.env down -v    # deletes the throwaway installation
+rm /tmp/check.env
+```
+
+## Manual end-to-end check
+
+This uses the demo data.
+
+1. **Security officer:** report an incident that mentions `secure-kyc-update.example`. Under **Related incidents**, the shared domain is named as the reason.
+2. **Same person:** in **Response plan**, assign a task and finish it. The progress changes.
+3. **Police investigator:** open investigation INV-0001 and add an evidence file. Select **Verify the original**: it passes.
+4. **Same person:** select **Check a file you have** and choose a different file. The check fails and the two hash strips differ.
+5. **Same person:** transfer the evidence to Dr. Meera Iyer.
+6. **Forensic expert:** accept custody. The history shows both people and says "History intact".
+7. **Legal reviewer:** open the same case. Reading works, but there is no button to add or change anything.
+8. **Analyst:** open `/app/evidence` directly. The app says that your role cannot open the page.
+9. **Administrator:** open **Audit Logs**. All these steps are listed.
+
+To see how an outage is handled, run `docker compose stop besu` and verify evidence again. The result is "Not confirmed" instead of a false pass. Run `docker compose start besu`, and the waiting records are added.

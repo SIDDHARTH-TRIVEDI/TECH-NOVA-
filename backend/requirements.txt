@@ -1,0 +1,16 @@
+fastapi==0.168.4
+uvicorn[standard]==0.58.0
+sqlalchemy==2.1.10
+pg8000==1.31.8
+alembic==1.20.1
+pydantic-settings==2.16.4
+pyjwt==2.15.1
+cryptography==51.0.1
+httpx==0.29.0
+python-multipart==0.0.37
+eth-keys==0.8.0
+eth-abi==6.0.0
+eth-hash[pycryptodome]==0.8.0
+rlp==5.0.0
+reportlab==5.2.0
+pillow==13.0.0

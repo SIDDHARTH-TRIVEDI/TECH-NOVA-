@@ -1,0 +1,11 @@
+# secrets and local data
+.env
+*.db
+# python
+.venv/
+__pycache__/
+.pytest_cache/
+# node
+node_modules/
+dist/
+*.tsbuildinfo

@@ -1,0 +1,94 @@
+# The full stack: PostgreSQL, a permissioned Hyperledger Besu network, the API and the website.
+# Run scripts/setup first: it creates .env with random secrets. Every port is bound to this computer only.
+name: sentinel-core-platform
+
+services:
+  postgres:
+    image: postgres:17.12
+    environment:
+      POSTGRES_USER: sentinel
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?run scripts/setup first}
+      POSTGRES_DB: sentinel
+    ports: ["127.0.0.1:${POSTGRES_PORT:-5442}:5432"]
+    volumes: ["postgres-data:/var/lib/postgresql/data"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U sentinel -d sentinel"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+    restart: unless-stopped
+
+  besu-init:
+    image: hyperledger/besu:26.12.1
+    user: root
+    entrypoint: ["bash", "/config/init.sh"]
+    volumes: ["./infra/besu:/config:ro", "besu-network:/network", "besu-data:/data"]
+
+  # One validator: enough to demonstrate, but no fault tolerance. Use at least four in production.
+  besu:
+    image: hyperledger/besu:26.12.1
+    depends_on: { besu-init: { condition: service_completed_successfully } }
+    environment: { BESU_OPTS: -Xmx768m }
+    command:
+      - --data-path=/data
+      - --genesis-file=/network/genesis.json
+      - --node-private-key-file=/network/validator.key
+      - --sync-mode=FULL
+      - --min-gas-price=0
+      - --discovery-enabled=false
+      - --rpc-http-enabled
+      - --rpc-http-host=0.0.0.0
+      - --host-allowlist=localhost,127.0.0.1,besu
+    ports: ["127.0.0.1:${BESU_PORT:-8555}:8545"]
+    volumes: ["besu-network:/network:ro", "besu-data:/data"]
+    healthcheck:
+      test: ["CMD", "bash", "-c", "exec 3<>/dev/tcp/127.0.0.1/8545"]
+      interval: 3s
+      timeout: 3s
+      retries: 30
+      start_period: 10s
+    restart: unless-stopped
+
+  api:
+    build: ./backend
+    depends_on:
+      postgres: { condition: service_healthy }
+      besu: { condition: service_healthy }
+    environment:
+      DATABASE_URL: postgresql+pg8000://sentinel:${POSTGRES_PASSWORD}@postgres:5432/sentinel
+      DATA_DIR: /data
+      LEDGER_MODE: besu
+      BESU_URL: http://besu:8545
+      BESU_SIGNER_KEY: ${BESU_SIGNER_KEY:?run scripts/setup first}
+      JWT_SECRET: ${JWT_SECRET:?run scripts/setup first}
+      MASTER_KEY: ${MASTER_KEY:?run scripts/setup first}
+      DEMO_MODE: ${DEMO_MODE:-false}
+      THREAT_FEED: ${THREAT_FEED:-true}
+      DEMO_PASSWORD: ${DEMO_PASSWORD:-Sentinel@Demo2026}
+      COOKIE_SECURE: ${COOKIE_SECURE:-false}
+      AI_PROVIDER: ${AI_PROVIDER:-local}
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      GEMINI_MODEL: ${GEMINI_MODEL:-gemini-3.8-flash}
+      OLLAMA_URL: ${OLLAMA_URL:-http://host.docker.internal:11434}
+      OLLAMA_MODEL: ${OLLAMA_MODEL:-qwen3:4b}
+    extra_hosts: ["host.docker.internal:host-gateway"]
+    volumes: ["app-data:/data"]
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/health')"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 15s
+    restart: unless-stopped
+
+  web:
+    build: ./frontend
+    depends_on: { api: { condition: service_healthy } }
+    ports: ["127.0.0.1:${WEB_PORT:-8080}:8080"]
+    restart: unless-stopped
+
+volumes:
+  postgres-data:
+  besu-network:
+  besu-data:
+  app-data:

@@ -1,0 +1,629 @@
+"""Database entities. Portable between PostgreSQL (full stack) and SQLite (zero-setup demo)."""
+
+import uuid
+from datetime import UTC, date, datetime
+
+from sqlalchemy import (
+    JSON,
+    BigInteger,
+    CheckConstraint,
+    DateTime,
+    Float,
+    ForeignKey,
+    Index,
+    Integer,
+    LargeBinary,
+    String,
+    Text,
+    TypeDecorator,
+    UniqueConstraint,
+)
+from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, relationship
+
+
+class Timestamp(TypeDecorator):
+    """Always UTC. SQLite drops the timezone, so it is put back when reading."""
+
+    impl = DateTime(timezone=True)
+    cache_ok = True
+
+    def process_bind_param(self, value, dialect):
+        return value.astimezone(UTC) if value else value
+
+    def process_result_value(self, value, dialect):
+        if value is None:
+            return None
+        return value.replace(tzinfo=UTC) if value.tzinfo is None else value.astimezone(UTC)
+
+
+def now() -> datetime:
+    return datetime.now(UTC)
+
+
+class Base(DeclarativeBase):
+    type_annotation_map = {datetime: Timestamp, dict: JSON, list: JSON, str: Text}
+
+
+Id = Mapped[uuid.UUID]
+
+
+def pk():
+    return mapped_column(primary_key=True, default=uuid.uuid4)
+
+
+def fk(target: str, *, cascade=False, **options):
+    return mapped_column(ForeignKey(target, ondelete="CASCADE" if cascade else None), index=True, **options)
+
+
+def one_of(column: str, *values: str) -> CheckConstraint:
+    allowed = ", ".join(f"'{value}'" for value in values)
+    return CheckConstraint(f"{column} in ({allowed})", name=f"{column}_allowed")
+
+
+# demo: seeded   live: entered by a user   simulation: from the digital twin   test: from the testing centre
+ORIGINS = ("demo", "live", "simulation", "test")
+CATEGORIES = (
+    "phishing", "ransomware", "malware", "data_breach", "financial_fraud", "ddos", "account_compromise", "other",
+)
+SEVERITIES = ("low", "medium", "high", "critical")
+
+
+class Role(Base):
+    __tablename__ = "roles"
+    key: Mapped[str] = mapped_column(String(20), primary_key=True)
+    label: Mapped[str]
+    description: Mapped[str]
+    permissions: Mapped[list]
+
+
+class Organization(Base):
+    __tablename__ = "organizations"
+    id: Id = pk()
+    name: Mapped[str] = mapped_column(String(120), unique=True)
+    kind: Mapped[str] = mapped_column(String(20))
+    state: Mapped[str] = mapped_column(String(60))
+    city: Mapped[str] = mapped_column(String(60), default="")
+    contact_email: Mapped[str] = mapped_column(String(160), default="")
+    active: Mapped[bool] = mapped_column(default=True)
+    is_demo: Mapped[bool] = mapped_column(default=False)
+    created_at: Mapped[datetime] = mapped_column(default=now)
+
+
+class User(Base):
+    __tablename__ = "users"
+    id: Id = pk()
+    email: Mapped[str] = mapped_column(String(160), unique=True)
+    full_name: Mapped[str] = mapped_column(String(100))
+    title: Mapped[str] = mapped_column(String(100), default="")
+    role: Mapped[str] = mapped_column(ForeignKey("roles.key"), index=True)
+    org_id: Id = fk("organizations.id")
+    org: Mapped[Organization] = relationship(lazy="joined")
+    password_hash: Mapped[str] = mapped_column(String(255))
+    active: Mapped[bool] = mapped_column(default=True)
+    is_demo: Mapped[bool] = mapped_column(default=False)
+    must_change_password: Mapped[bool] = mapped_column(default=False)
+    onboarded: Mapped[bool] = mapped_column(default=False)
+    session_version: Mapped[int] = mapped_column(default=1)  # increased to end every session
+    public_key: Mapped[str] = mapped_column(String(64))
+    signing_key: Mapped[bytes] = mapped_column(LargeBinary)  # Ed25519, wrapped with the master key
+    created_at: Mapped[datetime] = mapped_column(default=now)
+
+
+class Campaign(Base):
+    __tablename__ = "campaigns"
+    id: Id = pk()
+    name: Mapped[str] = mapped_column(String(120), unique=True)
+    description: Mapped[str] = mapped_column(default="")
+    created_at: Mapped[datetime] = mapped_column(default=now)
+
+
+class Incident(Base):
+    __tablename__ = "incidents"
+    __table_args__ = (
+        one_of("category", *CATEGORIES),
+        one_of("severity", *SEVERITIES),
+        one_of("status", "open", "investigating", "contained", "resolved", "closed"),
+        one_of("visibility", "organization", "investigators", "shared"),
+        one_of("origin", *ORIGINS),
+        Index("ix_incidents_filter", "state", "category", "severity"),
+    )
+    id: Id = pk()
+    number: Mapped[int] = mapped_column(unique=True)
+    title: Mapped[str] = mapped_column(String(200))
+    description: Mapped[str]
+    category: Mapped[str] = mapped_column(String(30))
+    severity: Mapped[str] = mapped_column(String(20))
+    status: Mapped[str] = mapped_column(String(20), default="open")
+    visibility: Mapped[str] = mapped_column(String(20), default="investigators")
+    state: Mapped[str] = mapped_column(String(60))
+    city: Mapped[str] = mapped_column(String(60), default="")
+    lat: Mapped[float] = mapped_column(Float)
+    lng: Mapped[float] = mapped_column(Float)
+    org_id: Id = fk("organizations.id")
+    org: Mapped[Organization] = relationship(lazy="joined")
+    reporter_id: Id = fk("users.id")
+    reporter: Mapped[User] = relationship(foreign_keys=reporter_id, lazy="joined")
+    assignee_id: Mapped[uuid.UUID | None] = fk("users.id")
+    assignee: Mapped[User | None] = relationship(foreign_keys=assignee_id, lazy="joined")
+    campaign_id: Mapped[uuid.UUID | None] = fk("campaigns.id")
+    campaign: Mapped[Campaign | None] = relationship(lazy="joined")
+    origin: Mapped[str] = mapped_column(String(20), default="live", index=True)
+    occurred_at: Mapped[datetime] = mapped_column(index=True)
+    created_at: Mapped[datetime] = mapped_column(default=now, index=True)
+    updated_at: Mapped[datetime] = mapped_column(default=now, onupdate=now)
+    resolved_at: Mapped[datetime | None]
+    events: Mapped[list["IncidentEvent"]] = relationship(order_by="IncidentEvent.id", cascade="all, delete-orphan")
+    indicators: Mapped[list["Indicator"]] = relationship(secondary="incident_indicators", order_by="Indicator.type")
+
+    @property
+    def reference(self) -> str:
+        return f"INC-{self.number:04d}"
+
+
+class IncidentEvent(Base):
+    __tablename__ = "incident_events"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    incident_id: Id = fk("incidents.id", cascade=True)
+    user_id: Id = fk("users.id")
+    user: Mapped[User] = relationship(lazy="joined")
+    kind: Mapped[str] = mapped_column(String(20), default="change")
+    text: Mapped[str]
+    created_at: Mapped[datetime] = mapped_column(default=now)
+
+
+class Indicator(Base):
+    __tablename__ = "indicators"
+    __table_args__ = (
+        UniqueConstraint("type", "value"),
+        one_of("type", "domain", "url", "ip", "hash", "email", "upi"),
+    )
+    id: Id = pk()
+    type: Mapped[str] = mapped_column(String(10))
+    value: Mapped[str] = mapped_column(String(500), index=True)
+    first_seen: Mapped[datetime] = mapped_column(default=now)
+    last_seen: Mapped[datetime] = mapped_column(default=now)
+
+
+class IncidentIndicator(Base):
+    __tablename__ = "incident_indicators"
+    incident_id: Id = mapped_column(ForeignKey("incidents.id", ondelete="CASCADE"), primary_key=True)
+    indicator_id: Id = mapped_column(ForeignKey("indicators.id", ondelete="CASCADE"), primary_key=True, index=True)
+    added_at: Mapped[datetime] = mapped_column(default=now)
+
+
+class ThreatRelationship(Base):
+    """A possible link between two incidents, with the reasons. It never identifies an attacker."""
+
+    __tablename__ = "threat_relationships"
+    __table_args__ = (UniqueConstraint("a_id", "b_id"),)
+    id: Id = pk()
+    a_id: Id = fk("incidents.id", cascade=True)
+    b_id: Id = fk("incidents.id", cascade=True)
+    a: Mapped[Incident] = relationship(foreign_keys=a_id)
+    b: Mapped[Incident] = relationship(foreign_keys=b_id)
+    strength: Mapped[int]
+    reasons: Mapped[list]
+    created_at: Mapped[datetime] = mapped_column(default=now)
+
+
+class ThreatAnalysis(Base):
+    __tablename__ = "threat_analyses"
+    id: Id = pk()
+    user_id: Id = fk("users.id")
+    user: Mapped[User] = relationship(lazy="joined")
+    input_type: Mapped[str] = mapped_column(String(20))
+    input_text: Mapped[str]
+    engine: Mapped[str] = mapped_column(String(80))
+    uses_ai: Mapped[bool]
+    result: Mapped[dict]
+    incident_id: Mapped[uuid.UUID | None] = fk("incidents.id", cascade=True)
+    origin: Mapped[str] = mapped_column(String(20), default="live")
+    created_at: Mapped[datetime] = mapped_column(default=now, index=True)
+
+
+class SharedIntel(Base):
+    __tablename__ = "shared_intel"
+    __table_args__ = (
+        one_of("scope", "all", "selected"),
+        one_of("tlp", "clear", "green", "amber", "red"),
+    )
+    id: Id = pk()
+    title: Mapped[str] = mapped_column(String(200))
+    summary: Mapped[str]  # already redacted: the removed text is never stored here
+    category: Mapped[str] = mapped_column(String(30))
+    severity: Mapped[str] = mapped_column(String(20))
+    tlp: Mapped[str] = mapped_column(String(10), default="amber")
+    scope: Mapped[str] = mapped_column(String(10))
+    hide_source: Mapped[bool] = mapped_column(default=False)
+    indicators: Mapped[list]
+    redactions: Mapped[int] = mapped_column(default=0)
+    org_id: Id = fk("organizations.id")
+    org: Mapped[Organization] = relationship(lazy="joined")
+    user_id: Id = fk("users.id")
+    user: Mapped[User] = relationship(lazy="joined")
+    incident_id: Mapped[uuid.UUID | None] = fk("incidents.id", cascade=True)
+    origin: Mapped[str] = mapped_column(String(20), default="live")
+    created_at: Mapped[datetime] = mapped_column(default=now)
+    revoked_at: Mapped[datetime | None]
+    recipients: Mapped[list["IntelRecipient"]] = relationship(cascade="all, delete-orphan")
+    accesses: Mapped[list["IntelAccess"]] = relationship(cascade="all, delete-orphan", order_by="IntelAccess.id.desc()")
+
+
+class IntelRecipient(Base):
+    __tablename__ = "intel_recipients"
+    intel_id: Id = mapped_column(ForeignKey("shared_intel.id", ondelete="CASCADE"), primary_key=True)
+    org_id: Id = mapped_column(ForeignKey("organizations.id"), primary_key=True)
+    org: Mapped[Organization] = relationship(lazy="joined")
+    revoked_at: Mapped[datetime | None]
+
+
+class IntelAccess(Base):
+    __tablename__ = "intel_accesses"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    intel_id: Id = fk("shared_intel.id", cascade=True)
+    user_id: Id = fk("users.id")
+    user: Mapped[User] = relationship(lazy="joined")
+    created_at: Mapped[datetime] = mapped_column(default=now)
+
+
+class Investigation(Base):
+    __tablename__ = "investigations"
+    __table_args__ = (one_of("status", "open", "active", "review", "closed"),)
+    id: Id = pk()
+    number: Mapped[int] = mapped_column(unique=True)
+    title: Mapped[str] = mapped_column(String(200))
+    summary: Mapped[str] = mapped_column(default="")
+    status: Mapped[str] = mapped_column(String(20), default="open")
+    conclusion: Mapped[str] = mapped_column(default="")
+    lead_id: Id = fk("users.id")
+    lead: Mapped[User] = relationship(lazy="joined")
+    origin: Mapped[str] = mapped_column(String(20), default="live")
+    created_at: Mapped[datetime] = mapped_column(default=now)
+    closed_at: Mapped[datetime | None]
+    members: Mapped[list["InvestigationMember"]] = relationship(cascade="all, delete-orphan")
+    incidents: Mapped[list[Incident]] = relationship(secondary="investigation_incidents", order_by=Incident.number)
+    evidence: Mapped[list["Evidence"]] = relationship(back_populates="investigation", order_by="Evidence.number")
+    notes: Mapped[list["InvestigationNote"]] = relationship(cascade="all, delete-orphan", order_by="InvestigationNote.id")
+    reports: Mapped[list["ForensicReport"]] = relationship(
+        cascade="all, delete-orphan", order_by="ForensicReport.created_at"
+    )
+
+    @property
+    def reference(self) -> str:
+        return f"INV-{self.number:04d}"
+
+
+class InvestigationMember(Base):
+    __tablename__ = "investigation_members"
+    investigation_id: Id = mapped_column(ForeignKey("investigations.id", ondelete="CASCADE"), primary_key=True)
+    user_id: Id = mapped_column(ForeignKey("users.id"), primary_key=True, index=True)
+    user: Mapped[User] = relationship(lazy="joined")
+    added_at: Mapped[datetime] = mapped_column(default=now)
+
+
+class InvestigationIncident(Base):
+    __tablename__ = "investigation_incidents"
+    investigation_id: Id = mapped_column(ForeignKey("investigations.id", ondelete="CASCADE"), primary_key=True)
+    incident_id: Id = mapped_column(ForeignKey("incidents.id", ondelete="CASCADE"), primary_key=True, index=True)
+
+
+class InvestigationNote(Base):
+    """Everything on the investigation's timeline: notes, observations and automatic activity."""
+
+    __tablename__ = "investigation_notes"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    investigation_id: Id = fk("investigations.id", cascade=True)
+    user_id: Id = fk("users.id")
+    user: Mapped[User] = relationship(lazy="joined")
+    kind: Mapped[str] = mapped_column(String(20), default="note")  # note, observation, activity
+    text: Mapped[str]
+    created_at: Mapped[datetime] = mapped_column(default=now)
+
+
+class Evidence(Base):
+    __tablename__ = "evidence"
+    __table_args__ = (one_of("status", "unverified", "verified", "mismatch"),)
+    id: Id = pk()
+    number: Mapped[int] = mapped_column(unique=True)
+    # Empty only for files in the integrity lab, which belong to the person testing them.
+    investigation_id: Mapped[uuid.UUID | None] = fk("investigations.id")
+    investigation: Mapped[Investigation | None] = relationship(back_populates="evidence")
+    filename: Mapped[str] = mapped_column(String(200))
+    kind: Mapped[str] = mapped_column(String(20))
+    description: Mapped[str] = mapped_column(default="")
+    source: Mapped[str] = mapped_column(String(200), default="")
+    collected_at: Mapped[datetime]
+    size: Mapped[int] = mapped_column(BigInteger)
+    sha256: Mapped[str] = mapped_column(String(64), index=True)
+    uploader_id: Id = fk("users.id")
+    uploader: Mapped[User] = relationship(foreign_keys=uploader_id, lazy="joined")
+    custodian_id: Id = fk("users.id")
+    custodian: Mapped[User] = relationship(foreign_keys=custodian_id, lazy="joined")
+    status: Mapped[str] = mapped_column(String(20), default="unverified")
+    last_verified_at: Mapped[datetime | None]
+    ledger_mode: Mapped[str | None] = mapped_column(String(10))
+    ledger_tx: Mapped[str | None] = mapped_column(String(66))
+    ledger_block: Mapped[int | None] = mapped_column(BigInteger)
+    origin: Mapped[str] = mapped_column(String(20), default="live")
+    created_at: Mapped[datetime] = mapped_column(default=now)
+
+    @property
+    def reference(self) -> str:
+        return f"EV-{self.created_at.year}-{self.number:04d}"
+
+
+class EvidenceVerification(Base):
+    __tablename__ = "evidence_verifications"
+    __table_args__ = (one_of("result", "pass", "fail", "unconfirmed"),)
+    id: Id = pk()
+    evidence_id: Id = fk("evidence.id", cascade=True)
+    user_id: Id = fk("users.id")
+    user: Mapped[User] = relationship(lazy="joined")
+    method: Mapped[str] = mapped_column(String(20))  # stored: the vault file   submitted: a file someone provided
+    submitted_name: Mapped[str] = mapped_column(String(200), default="")
+    computed_sha256: Mapped[str | None] = mapped_column(String(64))
+    recorded_sha256: Mapped[str] = mapped_column(String(64))
+    ledger_sha256: Mapped[str | None] = mapped_column(String(64))
+    result: Mapped[str] = mapped_column(String(20))
+    explanation: Mapped[str]
+    created_at: Mapped[datetime] = mapped_column(default=now, index=True)
+
+
+class LabCopy(Base):
+    """A modified copy made by the tamper simulator. The original evidence is never written to."""
+
+    __tablename__ = "lab_copies"
+    id: Id = pk()
+    evidence_id: Id = fk("evidence.id", cascade=True)
+    modification: Mapped[str] = mapped_column(String(200))
+    filename: Mapped[str] = mapped_column(String(200))
+    size: Mapped[int] = mapped_column(BigInteger)
+    sha256: Mapped[str] = mapped_column(String(64))
+    created_at: Mapped[datetime] = mapped_column(default=now)
+
+
+class CustodyEvent(Base):
+    __tablename__ = "custody_events"
+    __table_args__ = (UniqueConstraint("evidence_id", "number"),)
+    id: Id = pk()
+    evidence_id: Id = fk("evidence.id", cascade=True)
+    number: Mapped[int]
+    user_id: Id = fk("users.id")
+    # Copied, so the entry still shows who they were at the time.
+    user_name: Mapped[str] = mapped_column(String(100))
+    user_role: Mapped[str] = mapped_column(String(20))
+    org_name: Mapped[str] = mapped_column(String(120))
+    action: Mapped[str] = mapped_column(String(30))
+    detail: Mapped[str]
+    created_at: Mapped[datetime]
+    previous_hash: Mapped[str] = mapped_column(String(64))
+    event_hash: Mapped[str] = mapped_column(String(64))
+    public_key: Mapped[str] = mapped_column(String(64))
+    signature: Mapped[str] = mapped_column(String(128))
+    ledger_mode: Mapped[str | None] = mapped_column(String(10), index=True)
+    ledger_tx: Mapped[str | None] = mapped_column(String(66))
+    ledger_block: Mapped[int | None] = mapped_column(BigInteger)
+
+
+class CustodyTransfer(Base):
+    __tablename__ = "custody_transfers"
+    __table_args__ = (one_of("status", "pending", "accepted", "rejected", "cancelled"),)
+    id: Id = pk()
+    evidence_id: Id = fk("evidence.id", cascade=True)
+    evidence: Mapped[Evidence] = relationship()
+    from_id: Id = fk("users.id")
+    from_user: Mapped[User] = relationship(foreign_keys=from_id, lazy="joined")
+    to_id: Id = fk("users.id")
+    to_user: Mapped[User] = relationship(foreign_keys=to_id, lazy="joined")
+    reason: Mapped[str]
+    status: Mapped[str] = mapped_column(String(20), default="pending")
+    created_at: Mapped[datetime] = mapped_column(default=now)
+    decided_at: Mapped[datetime | None]
+
+
+class DevLedgerBlock(Base):
+    """The development ledger: hash-linked and signed, but kept in this database. Not a blockchain."""
+
+    __tablename__ = "dev_ledger_blocks"
+    number: Mapped[int] = mapped_column(primary_key=True, autoincrement=False)
+    record_key: Mapped[str] = mapped_column(String(64), unique=True)
+    sha256: Mapped[str] = mapped_column(String(64))
+    recorded_at: Mapped[int] = mapped_column(Integer)
+    previous_hash: Mapped[str] = mapped_column(String(64))
+    block_hash: Mapped[str] = mapped_column(String(64))
+    signature: Mapped[str] = mapped_column(String(128))
+
+
+class ForensicReport(Base):
+    __tablename__ = "forensic_reports"
+    __table_args__ = (one_of("status", "draft", "final"),)
+    id: Id = pk()
+    investigation_id: Id = fk("investigations.id", cascade=True)
+    evidence_id: Mapped[uuid.UUID | None] = fk("evidence.id")
+    evidence: Mapped[Evidence | None] = relationship(lazy="joined")
+    author_id: Id = fk("users.id")
+    author: Mapped[User] = relationship(lazy="joined")
+    title: Mapped[str] = mapped_column(String(200))
+    methodology: Mapped[str]
+    findings: Mapped[str]
+    conclusion: Mapped[str]
+    status: Mapped[str] = mapped_column(String(10), default="draft")
+    content_hash: Mapped[str | None] = mapped_column(String(64))
+    signature: Mapped[str | None] = mapped_column(String(128))
+    created_at: Mapped[datetime] = mapped_column(default=now)
+    finalized_at: Mapped[datetime | None]
+
+
+class ResponsePlan(Base):
+    __tablename__ = "response_plans"
+    id: Id = pk()
+    incident_id: Id = mapped_column(ForeignKey("incidents.id", ondelete="CASCADE"), unique=True)
+    incident: Mapped[Incident] = relationship()
+    assessment: Mapped[str]
+    teams: Mapped[list]
+    engine: Mapped[str] = mapped_column(String(80))
+    uses_ai: Mapped[bool] = mapped_column(default=False)
+    created_at: Mapped[datetime] = mapped_column(default=now)
+
+
+class ResponseTask(Base):
+    __tablename__ = "response_tasks"
+    __table_args__ = (
+        one_of("phase", "containment", "evidence", "notification", "investigation", "recovery", "closure"),
+        one_of("status", "pending", "in_progress", "done"),
+    )
+    id: Id = pk()
+    incident_id: Id = fk("incidents.id", cascade=True)
+    incident: Mapped[Incident] = relationship()
+    phase: Mapped[str] = mapped_column(String(20))
+    position: Mapped[int] = mapped_column(default=0)
+    title: Mapped[str] = mapped_column(String(200))
+    detail: Mapped[str] = mapped_column(default="")
+    status: Mapped[str] = mapped_column(String(20), default="pending", index=True)
+    org_id: Mapped[uuid.UUID | None] = fk("organizations.id")
+    org: Mapped[Organization | None] = relationship(lazy="joined")
+    assignee_id: Mapped[uuid.UUID | None] = fk("users.id")
+    assignee: Mapped[User | None] = relationship(foreign_keys=assignee_id, lazy="joined")
+    completed_by_id: Mapped[uuid.UUID | None] = fk("users.id")
+    completed_by: Mapped[User | None] = relationship(foreign_keys=completed_by_id, lazy="joined")
+    completed_at: Mapped[datetime | None]
+    created_at: Mapped[datetime] = mapped_column(default=now)
+
+
+class EmergencyRoom(Base):
+    __tablename__ = "emergency_rooms"
+    __table_args__ = (one_of("status", "active", "closed"),)
+    id: Id = pk()
+    number: Mapped[int] = mapped_column(unique=True)
+    name: Mapped[str] = mapped_column(String(200))
+    objective: Mapped[str] = mapped_column(default="")
+    incident_id: Id = fk("incidents.id", cascade=True)
+    incident: Mapped[Incident] = relationship(lazy="joined")
+    created_by_id: Id = fk("users.id")
+    created_by: Mapped[User] = relationship(lazy="joined")
+    status: Mapped[str] = mapped_column(String(10), default="active")
+    created_at: Mapped[datetime] = mapped_column(default=now)
+    closed_at: Mapped[datetime | None]
+    members: Mapped[list["RoomMember"]] = relationship(cascade="all, delete-orphan")
+    updates: Mapped[list["RoomUpdate"]] = relationship(cascade="all, delete-orphan", order_by="RoomUpdate.id")
+
+    @property
+    def reference(self) -> str:
+        return f"ROOM-{self.number:03d}"
+
+
+class RoomMember(Base):
+    __tablename__ = "room_members"
+    room_id: Id = mapped_column(ForeignKey("emergency_rooms.id", ondelete="CASCADE"), primary_key=True)
+    org_id: Id = mapped_column(ForeignKey("organizations.id"), primary_key=True, index=True)
+    org: Mapped[Organization] = relationship(lazy="joined")
+    responsibility: Mapped[str] = mapped_column(String(300), default="")
+
+
+class RoomUpdate(Base):
+    __tablename__ = "room_updates"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    room_id: Id = fk("emergency_rooms.id", cascade=True)
+    user_id: Id = fk("users.id")
+    user: Mapped[User] = relationship(lazy="joined")
+    kind: Mapped[str] = mapped_column(String(20), default="update")  # update, activity
+    text: Mapped[str]
+    created_at: Mapped[datetime] = mapped_column(default=now)
+
+
+class Alert(Base):
+    """An early warning: a statistical pattern in reported data, not a confirmed future attack."""
+
+    __tablename__ = "alerts"
+    id: Id = pk()
+    key: Mapped[str] = mapped_column(String(200), unique=True)
+    rule: Mapped[str] = mapped_column(String(40))
+    title: Mapped[str] = mapped_column(String(200))
+    observations: Mapped[list]
+    org_ids: Mapped[list]
+    incident_ids: Mapped[list]
+    confidence: Mapped[str] = mapped_column(String(10))
+    confidence_basis: Mapped[str]
+    recommendations: Mapped[list]
+    status: Mapped[str] = mapped_column(String(15), default="active")
+    acknowledged_by_id: Mapped[uuid.UUID | None] = fk("users.id")
+    acknowledged_by: Mapped[User | None] = relationship(lazy="joined")
+    created_at: Mapped[datetime] = mapped_column(default=now)
+    updated_at: Mapped[datetime] = mapped_column(default=now)
+
+
+class Notification(Base):
+    __tablename__ = "notifications"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    user_id: Id = fk("users.id")
+    title: Mapped[str] = mapped_column(String(200))
+    body: Mapped[str] = mapped_column(default="")
+    link: Mapped[str] = mapped_column(String(200), default="")
+    read: Mapped[bool] = mapped_column(default=False)
+    created_at: Mapped[datetime] = mapped_column(default=now)
+
+
+class AuditLog(Base):
+    """Hash-linked, so editing or removing an earlier row is detectable."""
+
+    __tablename__ = "audit_logs"
+    id: Mapped[int] = mapped_column(primary_key=True, autoincrement=False)
+    user_id: Mapped[uuid.UUID | None] = fk("users.id")
+    user_label: Mapped[str] = mapped_column(String(200))
+    org_id: Mapped[uuid.UUID | None] = fk("organizations.id")
+    action: Mapped[str] = mapped_column(String(60), index=True)
+    outcome: Mapped[str] = mapped_column(String(10), default="success")
+    target: Mapped[str] = mapped_column(String(120), default="")
+    detail: Mapped[str] = mapped_column(default="")
+    ip: Mapped[str] = mapped_column(String(45), default="")
+    created_at: Mapped[datetime] = mapped_column(index=True)
+    previous_hash: Mapped[str] = mapped_column(String(64))
+    entry_hash: Mapped[str] = mapped_column(String(64))
+
+
+class TwinRun(Base):
+    __tablename__ = "twin_runs"
+    id: Id = pk()
+    user_id: Id = fk("users.id")
+    controls: Mapped[dict]
+    position: Mapped[int] = mapped_column(default=0)
+    incident_id: Mapped[uuid.UUID | None] = fk("incidents.id", cascade=True)
+    created_at: Mapped[datetime] = mapped_column(default=now)
+
+
+class DemoRun(Base):
+    __tablename__ = "demo_runs"
+    id: Id = pk()
+    test_key: Mapped[str] = mapped_column(String(30), index=True)
+    status: Mapped[str] = mapped_column(String(10))
+    input: Mapped[str]
+    expected: Mapped[str]
+    actual: Mapped[str]
+    duration_ms: Mapped[int]
+    logs: Mapped[list]
+    user_id: Id = fk("users.id")
+    user: Mapped[User] = relationship(lazy="joined")
+    created_at: Mapped[datetime] = mapped_column(default=now)
+
+
+class KnownVulnerability(Base):
+    """Real public data from the CISA catalogue. See services/feed.py."""
+
+    __tablename__ = "known_vulnerabilities"
+    cve: Mapped[str] = mapped_column(String(30), primary_key=True)
+    vendor: Mapped[str] = mapped_column(String(200))
+    product: Mapped[str] = mapped_column(String(200))
+    name: Mapped[str] = mapped_column(String(400))
+    description: Mapped[str] = mapped_column(Text)
+    action: Mapped[str] = mapped_column(Text)
+    notes: Mapped[str] = mapped_column(Text)
+    date_added: Mapped[date] = mapped_column(index=True)
+    due_date: Mapped[date | None]
+    ransomware: Mapped[bool]
+
+
+class SystemSetting(Base):
+    __tablename__ = "system_settings"
+    key: Mapped[str] = mapped_column(String(50), primary_key=True)
+    value: Mapped[dict]
+    updated_at: Mapped[datetime] = mapped_column(default=now, onupdate=now)

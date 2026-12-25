@@ -1,0 +1,129 @@
+# SENTINEL CORE
+
+**Unified Cyber Threat Intelligence & Digital Evidence Management System**
+Detect. Connect. Investigate. Defend.
+
+SENTINEL CORE is a hackathon prototype that brings incident reports, threat intelligence, emergency response and digital evidence into one place. Organizations report incidents, the platform finds what they have in common, and investigators keep evidence with a history that shows any change.
+
+It starts **empty, with real data only**: records come from the people who use it, and a live feed shows the vulnerabilities that attackers are using now. An optional demo mode adds a fictional scenario for presentations.
+
+> This is a prototype. It has no connection to CERT-In, the police, courts or any government network.
+
+## Start it
+
+### With Docker (full setup, with the blockchain)
+
+You need Docker with Compose, and about 3 GB of free memory. On Debian, see [docs/DEBIAN.md](docs/DEBIAN.md).
+
+```bash
+sh scripts/setup.sh              # Windows: powershell -ExecutionPolicy Bypass -File scripts\setup.ps1
+docker compose up -d --build --wait
+```
+
+Open <http://localhost:8080>. The first start builds the images and creates the private blockchain, so it takes a few minutes. On the first visit, select **Set up your platform** and create your administrator account. Then add organizations and people under **Organizations**.
+
+### Without Docker (quick look)
+
+You need Python 3.12 or newer and Node.js 22.12 or newer. This uses SQLite and a **development ledger, which is not a blockchain**. The app says so wherever it shows a ledger record.
+
+```bash
+sh scripts/start-local.sh        # Windows: powershell -ExecutionPolicy Bypass -File scripts\start-local.ps1
+```
+
+Open <http://127.0.0.1:5173>. Data is stored in `.sentinel-core-data` in your home folder, outside the project.
+
+## Live and demo
+
+| | Live mode (default) | Demo mode |
+|---|---|---|
+| `DEMO_MODE` in `.env` | `false` | `true` |
+| Starts with | Nothing. You create the first administrator. | Fictional organizations, people and incidents, labelled DEMO DATA |
+| Vulnerability feed | Real | Real |
+| Sample texts, Demo & Testing Centre | Hidden | Available |
+
+Give each mode a database of its own, so fictional and real records never mix. The project name does that. To switch, run `docker compose down` first (it keeps the data), change **both** lines in `.env`, and run `docker compose up -d --build --wait`:
+
+```bash
+COMPOSE_PROJECT_NAME=sentinel-core-live       # demo: sentinel-core-platform
+DEMO_MODE=false                               # demo: true
+```
+
+The Attack Digital Twin is a training simulation in both modes and is labelled SIMULATION.
+
+### Where the live data comes from
+
+The feed is the [Known Exploited Vulnerabilities catalogue](https://www.cisa.gov/known-exploited-vulnerabilities-catalog) published by CISA, the US cybersecurity agency, under CC0 1.0. It is free and needs no key. The server downloads it every six hours and sends nothing about you. CISA does not endorse this project. Set `THREAT_FEED=false` to turn it off.
+
+## Demo accounts
+
+These work only in demo mode. Choose a role on the sign-in page, or use the password `Sentinel@Demo2026`.
+
+| Role | Email | What to look at |
+|---|---|---|
+| National Command Centre Administrator | `admin@sentinel.demo` | National picture, organizations, audit log, demo reset |
+| Police Investigator | `police@sentinel.demo` | Investigations, evidence, custody transfers |
+| Forensic Expert | `forensic@sentinel.demo` | Assigned evidence, signed reports |
+| Organization Security Officer | `officer@sentinel.demo` | Reporting, copilot, response tasks, sharing |
+| Court / Legal Reviewer | `legal@sentinel.demo` | Read-only cases and custody history |
+| General Authorized Analyst | `analyst@sentinel.demo` | Relationship graph, early warnings, analytics |
+
+More accounts for other organizations: `hospital`, `campus`, `retail`, `power`, `police2` and `forensic2`, all `@sentinel.demo`.
+
+## The 12 features, and the live feed
+
+| Feature | Where | What it does |
+|---|---|---|
+| National Cyber Threat Radar | National Threat Radar | Incidents on a map of India, with filters |
+| AI Threat Intelligence Copilot | AI Intelligence Copilot | Scores an email, link, address, hash or report and shows the reason for every point |
+| Cyber Attack Relationship Graph | Threat Relationship Graph | Shows which incidents share indicators, and why |
+| AI Incident Response Copilot | Incident Response Copilot | Builds a response plan with tasks people assign and finish |
+| Digital Evidence Vault | Evidence Vault | Encrypts, hashes and registers every file |
+| Blockchain Chain of Custody | Chain of Custody | Signed, linked events recorded on Hyperledger Besu |
+| Evidence Tamper Detection Simulator | Tamper Detection Lab | Change one byte in a copy and see the check fail |
+| Evidence Investigation Room | Forensic Investigation Room | Cases, teams, notes and signed forensic reports |
+| Cyber Attack Digital Twin | Attack Digital Twin | Plays a simulated phishing attack, with and without defences |
+| Secure Intelligence Sharing | Intelligence Sharing | Removes personal details, limits recipients and records who opened an item |
+| Emergency Cyber Coordination Room | Emergency Coordination | One place for several organizations during a serious incident |
+| Threat Intelligence Early Warning | Early Warning Centre | Finds patterns across reports, with the observations behind them |
+| Live vulnerability feed | Live Vulnerability Feed | Real vulnerabilities that attackers use now, with search and advice |
+
+## Settings
+
+`scripts/setup` creates `.env` from [.env.example](.env.example), which explains every setting.
+
+- **Keep a copy of `MASTER_KEY`.** Without it, stored evidence cannot be opened.
+- **AI is optional.** By default a rule engine does the analysis, and the app says that no AI model is used. Set `AI_PROVIDER=gemini` with a free-tier `GEMINI_API_KEY`, or `AI_PROVIDER=ollama` for a model on your own computer. With Gemini, the text you analyse is sent to Google, so do not use it for confidential material.
+- **Before other computers can reach the site**, finish the first setup, because whoever opens an empty platform first becomes its administrator. Then serve it over HTTPS and set `COOKIE_SECURE=true`.
+- **Forgot the administrator password?** Run `docker compose exec api python -m app.create_admin` with the same email address.
+
+Run `docker compose up -d` after a change.
+
+## Troubleshooting
+
+| Problem | Solution |
+|---|---|
+| `run scripts/setup first` | `.env` is missing. Run the setup script. |
+| A port is already in use | Set `WEB_PORT`, `POSTGRES_PORT` or `BESU_PORT` in `.env`. |
+| The API cannot sign in to PostgreSQL | `.env` was created again, but the database still has the old password. Restore the old `.env`. For demo data only, `docker compose down -v` **deletes everything** and starts fresh. |
+| "Waiting for ledger" does not go away | Check `docker compose ps besu` and `docker compose logs besu`. Records are kept and sent once Besu is back. |
+| "Too many attempts" at sign-in | Wait a few minutes. Failed sign-ins are limited. |
+| Evidence cannot be opened | `MASTER_KEY` is different from the one used when the file was added. |
+| Windows blocks the script | Use the full command above, with `-ExecutionPolicy Bypass`. |
+| The vulnerability feed is empty | The server needs access to `www.cisa.gov`. It tries again every 10 minutes. |
+| Your records disappeared after a change in `.env` | Check `COMPOSE_PROJECT_NAME`. Each name has a database of its own, and nothing is deleted. |
+| Data looks wrong before a demo | Sign in as the administrator and use **Demo & Testing Centre > Reset demo data**. |
+
+`docker compose logs api` shows errors from the API. `docker compose down` stops everything and keeps the data.
+
+## Documentation
+
+- [Architecture](docs/ARCHITECTURE.md): parts, data model and main flows
+- [Security and limits](docs/SECURITY.md): what the platform proves, and what it does not
+- [API](docs/API.md): all endpoints
+- [Testing](docs/TESTING.md): automated tests and a manual end-to-end check
+- [Presentation](docs/PRESENTATION.md): a six-minute hackathon demo
+- [Debian setup](docs/DEBIAN.md)
+
+## Credits
+
+State boundaries come from [DataMeet](https://github.com/datameet/maps) (CC BY 4.0) and were simplified. They are an illustration, not an official map. The map is drawn with [Leaflet](https://leafletjs.com), the graph with [React Flow](https://reactflow.dev), and the text is set in [Geist](https://vercel.com/font) (SIL Open Font License).
