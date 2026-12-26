@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>SENTINEL CORE: A1 research poster</title>
+<!-- A1 portrait, 594 x 841 mm. Edit the text here, then run: node build.mjs (see README.md) -->
+<style>
+@page{size:594mm 841mm;margin:0}
+/* Colours, fonts, borders and proportions follow the organizer's Sample Poster.pptx, scaled from 910 mm to 594 mm wide. */
+:root{--head:#deebf7;--line:#41719c;--blue:#2e75b6;--green:#385723;--orange:#c55a11;--grey:#595959;--link:#0563c1}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:594mm;height:841mm;background:#fff;color:#000;font-family:"Times New Roman","Liberation Serif",serif;font-size:26.5pt;line-height:1.17;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+body{padding:4mm 4mm 0;overflow:hidden}
+svg.i{width:1em;height:1em;flex:none;display:block}
+
+/* Header */
+header{height:112mm;display:grid;grid-template-columns:120mm 1fr 136mm;align-items:center;background:var(--head);border:.46mm solid var(--line);padding:0 3mm;text-align:center}
+.logos{display:flex;align-items:center;justify-content:space-between}
+.logos img{display:block;object-fit:contain}
+.sarva{width:49mm;height:66mm}.ksv{width:63mm;height:63mm}.ldrp{width:63mm;height:63mm}.club{width:70mm;height:70mm}
+h1{font-size:63pt;line-height:1;font-weight:700;color:var(--green)}
+.sub{font-size:28pt;line-height:1.08;font-weight:700;color:var(--green);margin-top:1mm}
+.people{font-size:39pt;line-height:1.15;color:var(--orange);margin-top:1mm}
+sup{font-size:.6em;line-height:0;vertical-align:.5em}
+.dept{font-size:26pt;line-height:1.15}
+.aff{font-size:26pt;line-height:1.1;color:var(--grey)}
+
+/* Columns */
+main{display:grid;grid-template-columns:1fr 1fr;gap:1.4mm;margin-top:1.4mm;height:711.5mm;border:1.15mm solid var(--line);padding:1.2mm}
+.col{display:flex;flex-direction:column;gap:1.4mm;min-width:0;min-height:0}
+section{flex:1 0 auto;border:.46mm solid var(--line);padding:2.5mm 6mm 3.5mm;min-width:0}
+h2{font-size:52pt;line-height:1;font-weight:700;color:var(--blue);margin-bottom:2.2mm}
+p{text-align:justify}
+header p{text-align:center}
+p+p{margin-top:2mm}
+.lead{font-weight:700}
+
+/* Objectives */
+.goals{list-style:none;display:grid;gap:1.3mm}
+.goals li,.dots li{padding-left:.75em;position:relative}
+.goals li:before,.dots li:before{content:"•";position:absolute;left:0}
+
+/* Architecture */
+.layer{display:grid;grid-template-columns:49mm 1fr;border:.46mm solid var(--line)}
+.name{display:flex;align-items:center;gap:2.5mm;padding:1.4mm 2.5mm;font-size:23pt;line-height:1.02;font-weight:700;color:#fff;background:var(--blue)}
+.name svg{font-size:28pt}
+.chips{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:1.8mm;padding:1.8mm;align-items:stretch}
+.chips>span{display:flex;align-items:center;justify-content:center;text-align:center;font-size:21pt;line-height:1.04;background:var(--head);border:.3mm solid var(--line);padding:1.5mm 1mm}
+.down{display:flex;justify-content:center;color:var(--blue);font-size:21pt;line-height:1;height:7mm;align-items:center}
+.downs,.three{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12mm;position:relative}
+.mod{border:.46mm solid var(--line)}
+.mod h3{display:flex;align-items:center;gap:2mm;font-size:23pt;line-height:1.02;font-weight:700;color:#fff;background:var(--blue);padding:1.5mm 2.5mm;min-height:19.6mm}
+.mod h3 svg{font-size:26pt}
+.mod ul{list-style:none;padding:1.8mm 2.5mm 1.8mm;font-size:21pt;line-height:1.06;display:grid;gap:1mm}
+.mod p{font-size:19pt;line-height:1.08;font-style:italic;text-align:left;padding:0 2.5mm 2mm;margin:0}
+.hop{position:absolute;top:21mm;width:12mm;text-align:center;color:var(--orange);font-size:16pt;line-height:1}
+.hop svg{margin:0 auto;font-size:25pt}
+.planned{border-style:dashed!important;background:none!important;font-style:italic}
+.flowtitle{font-size:28pt;font-weight:700;margin:2.4mm 0 1.4mm;line-height:1.1}
+.flow{display:grid;grid-template-columns:repeat(5,1fr);gap:2mm 5.4mm}
+.step{position:relative;background:var(--head);border:.3mm solid var(--line);padding:1.8mm .8mm 1.4mm;text-align:center;font-size:20pt;line-height:1.06}
+.step>svg{font-size:23pt;color:var(--blue);margin:0 auto 1mm}
+.step em{position:absolute;left:100%;top:50%;width:5.6mm;transform:translateY(-50%);color:var(--orange);font-size:17pt}
+.step em svg{margin:0 auto}
+
+/* Innovations */
+.ideas{display:grid;grid-template-columns:1fr 1fr;gap:2.4mm 6mm}
+.idea{display:grid;grid-template-columns:12mm 1fr;gap:3mm;align-items:start}
+.idea.wide{grid-column:1/-1}
+.idea>svg{width:12mm;height:12mm;margin-top:1mm;color:var(--blue)}
+.idea h3{font-size:24pt;line-height:1.1;font-weight:700}
+.idea p{font-size:22.5pt;line-height:1.08;text-align:left}
+
+/* Results */
+.stats{display:grid;grid-template-columns:repeat(4,1fr);border:.46mm solid var(--line);background:var(--head);margin-top:2.6mm}
+.stats div{padding:2mm 2.5mm}.stats div+div{border-left:.3mm solid var(--line)}
+.stats strong{display:block;font-size:44pt;line-height:1;color:var(--orange)}
+.stats span{display:block;font-size:20.5pt;line-height:1.06;margin-top:1mm}
+.shots{display:grid;grid-template-columns:1fr 1fr;gap:5mm;margin-top:3mm}
+.shots>div{display:flex;flex-direction:column;gap:2.4mm;min-width:0}
+figure img{display:block;width:100%;border:.46mm solid var(--line)}
+figcaption{font-size:21pt;line-height:1.06;margin-top:1mm}
+.chart{border:.46mm solid var(--line);padding:2mm 2.5mm 1.5mm}
+.chart svg{display:block;width:100%;height:auto}
+
+/* Conclusion and references */
+.two{display:grid;grid-template-columns:1fr 1fr;gap:5mm;margin-top:2.6mm}
+.box{border:.46mm solid var(--line);padding:2mm 3.5mm}
+.box h3{font-size:26pt;line-height:1.1;color:var(--blue);margin-bottom:1mm}
+.box.next{border-style:dashed}.box.next h3{color:var(--orange)}
+.box ul{list-style:none;font-size:21.5pt;line-height:1.1;display:grid;gap:1.1mm}
+.refs{list-style:none;font-size:19.2pt;line-height:1.07;display:grid;gap:1.2mm}
+.refs li{display:grid;grid-template-columns:10mm 1fr}
+.refs a{color:var(--link);white-space:nowrap}
+.refs cite{font-style:italic}
+footer{height:9mm;display:flex;align-items:center;justify-content:space-between;font-size:18pt;color:var(--grey)}
+img.crop{object-fit:cover;object-position:bottom}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<symbol id="i-users" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path><path d="M16 3.128a4 4 0 0 1 0 7.744"></path><path d="M22 21v-2a4 4 0 0 0-3-3.87"></path><circle cx="9" cy="7" r="4"></circle></symbol>
+<symbol id="i-monitor" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="14" x="2" y="3" rx="2"></rect><line x1="8" x2="16" y1="21" y2="21"></line><line x1="12" x2="12" y1="17" y2="21"></line></symbol>
+<symbol id="i-server" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="8" x="2" y="2" rx="2" ry="2"></rect><rect width="20" height="8" x="2" y="14" rx="2" ry="2"></rect><line x1="6" x2="6.01" y1="6" y2="6"></line><line x1="6" x2="6.01" y1="18" y2="18"></line></symbol>
+<symbol id="i-bot" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 8V4H8"></path><rect width="16" height="12" x="4" y="8" rx="2"></rect><path d="M2 14h2"></path><path d="M20 14h2"></path><path d="M15 13v2"></path><path d="M9 13v2"></path></symbol>
+<symbol id="i-fingerprint" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 10a2 2 0 0 0-2 2c0 1.02-.1 2.51-.26 4"></path><path d="M14 13.12c0 2.38 0 6.38-1 8.88"></path><path d="M17.29 21.02c.12-.6.43-2.3.5-3.02"></path><path d="M2 12a10 10 0 0 1 18-6"></path><path d="M2 16h.01"></path><path d="M21.8 16c.2-2 .131-5.354 0-6"></path><path d="M5 19.5C5.5 18 6 15 6 12a6 6 0 0 1 .34-2"></path><path d="M8.65 22c.21-.66.45-1.32.57-2"></path><path d="M9 6.8a6 6 0 0 1 9 5.2v2"></path></symbol>
+<symbol id="i-link-2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 17H7A5 5 0 0 1 7 7h2"></path><path d="M15 7h2a5 5 0 1 1 0 10h-2"></path><line x1="8" x2="16" y1="12" y2="12"></line></symbol>
+<symbol id="i-database" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="9" ry="3"></ellipse><path d="M3 5v14a9 3 0 0 0 18 0V5"></path><path d="M3 12a9 3 0 0 0 18 0"></path></symbol>
+<symbol id="i-lock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></symbol>
+<symbol id="i-network" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="16" y="16" width="6" height="6" rx="1"></rect><rect x="2" y="16" width="6" height="6" rx="1"></rect><rect x="9" y="2" width="6" height="6" rx="1"></rect><path d="M5 16v-3a1 1 0 0 1 1-1h12a1 1 0 0 1 1 1v3"></path><path d="M12 12V8"></path></symbol>
+<symbol id="i-layers" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83z"></path><path d="M2 12a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 12"></path><path d="M2 17a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 17"></path></symbol>
+<symbol id="i-siren" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 18v-6a5 5 0 1 1 10 0v6"></path><path d="M5 21a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-1a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2z"></path><path d="M21 12h1"></path><path d="M18.5 4.5 18 5"></path><path d="M2 12h1"></path><path d="M12 2v1"></path><path d="m4.929 4.929.707.707"></path><path d="M12 12v6"></path></symbol>
+<symbol id="i-file-warning" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z"></path><path d="M12 9v4"></path><path d="M12 17h.01"></path></symbol>
+<symbol id="i-file-up" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z"></path><path d="M14 2v5a1 1 0 0 0 1 1h5"></path><path d="M12 12v6"></path><path d="m15 15-3-3-3 3"></path></symbol>
+<symbol id="i-hash" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><line x1="4" x2="20" y1="9" y2="9"></line><line x1="4" x2="20" y1="15" y2="15"></line><line x1="10" x2="8" y1="3" y2="21"></line><line x1="16" x2="14" y1="3" y2="21"></line></symbol>
+<symbol id="i-boxes" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2.97 12.92A2 2 0 0 0 2 14.63v3.24a2 2 0 0 0 .97 1.71l3 1.8a2 2 0 0 0 2.06 0L12 19v-5.5l-5-3z"></path><path d="m7 16.5-4.74-2.85"></path><path d="m7 16.5 5-3"></path><path d="M7 16.5v5.17"></path><path d="M12 13.5V19l3.97 2.38a2 2 0 0 0 2.06 0l3-1.8a2 2 0 0 0 .97-1.71v-3.24a2 2 0 0 0-.97-1.71L17 10.5z"></path><path d="m17 16.5-5-3"></path><path d="m17 16.5 4.74-2.85"></path><path d="M17 16.5v5.17"></path><path d="M7.97 4.42A2 2 0 0 0 7 6.13v4.37l5 3 5-3V6.13a2 2 0 0 0-.97-1.71l-3-1.8a2 2 0 0 0-2.06 0z"></path><path d="M12 8 7.26 5.15"></path><path d="m12 8 4.74-2.85"></path><path d="M12 13.5V8"></path></symbol>
+<symbol id="i-microscope" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18h8"></path><path d="M3 22h18"></path><path d="M14 22a7 7 0 1 0 0-14h-1"></path><path d="M9 14h2"></path><path d="M9 12a2 2 0 0 1-2-2V6h6v4a2 2 0 0 1-2 2Z"></path><path d="M12 6V3a1 1 0 0 0-1-1H9a1 1 0 0 0-1 1v3"></path></symbol>
+<symbol id="i-circle-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><path d="m16 9-5.5 5.5L8 12"></path></symbol>
+<symbol id="i-badge-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3.85 8.62a4 4 0 0 1 4.78-4.77 4 4 0 0 1 6.74 0 4 4 0 0 1 4.78 4.78 4 4 0 0 1 0 6.74 4 4 0 0 1-4.77 4.78 4 4 0 0 1-6.75 0 4 4 0 0 1-4.78-4.77 4 4 0 0 1 0-6.76"></path><path d="m16 9-5.5 5.5L8 12"></path></symbol>
+<symbol id="i-arrow-down" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14"></path><path d="m19 12-7 7-7-7"></path></symbol>
+<symbol id="i-arrow-right" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"></path><path d="m12 5 7 7-7 7"></path></symbol>
+</svg>
+
+<header>
+  <div class="logos">
+    <img class="sarva" src="assets/logos/sarva-vidyalaya.jpg" alt="Sarva Vidyalaya Kelavani Mandal">
+    <img class="ksv" src="assets/logos/ksv.png" alt="Kadi Sarva Vishwavidyalaya">
+  </div>
+  <div>
+    <h1>SENTINEL CORE</h1>
+    <p class="sub">Unified Cyber Threat Intelligence and<br>Blockchain-Based Digital Evidence Management System</p>
+    <p class="people">Shreyansh<sup>1</sup>, Siddharth<sup>2</sup>, Lawrence<sup>3</sup>, Tushar<sup>4</sup></p>
+    <p class="dept"><sup>1, 2, 3, 4</sup> Department of Computer Engineering (CE)</p>
+    <p class="aff">LDRP Institute of Technology &amp; Research<br>Kadi Sarva Vishwavidyalaya (KSV), Gandhinagar, Gujarat, India</p>
+    <p class="aff">Team Name: THE COSMIC DEV</p>
+  </div>
+  <div class="logos">
+    <img class="ldrp" src="assets/logos/ldrp.png" alt="LDRP Institute of Technology and Research">
+    <img class="club" src="assets/logos/technova-club.png" alt="TechNova Club, LDRP-ITR">
+  </div>
+</header>
+
+<main>
+<div class="col">
+  <section id="intro">
+    <h2>1. Introduction</h2>
+    <p class="lead">One attack often hits many organizations, but each of them sees only its own part.</p>
+    <p>Cyberattacks keep growing, but threat reports stay scattered [9], and the response is delayed. Digital evidence is easy to alter, so investigators must show that it has not changed [3].</p>
+    <p><b>SENTINEL CORE</b> is one platform where organizations, investigators, forensic experts and security teams share threats, coordinate the response and protect evidence.</p>
+  </section>
+
+  <section id="objective">
+    <h2>2. Objectives</h2>
+    <ul class="goals">
+      <li>Develop a unified cyber threat intelligence platform.</li>
+      <li>Enable AI-assisted cyber threat analysis.</li>
+      <li>Improve threat sharing across organizations.</li>
+      <li>Preserve digital evidence integrity using SHA-256.</li>
+      <li>Keep blockchain-backed chain-of-custody records.</li>
+      <li>Improve investigation and response coordination.</li>
+      <li>Provide transparent verification and audit trails.</li>
+    </ul>
+  </section>
+
+  <section id="method">
+    <h2>3. Methodology/<wbr>Architecture/<wbr>Approach</h2>
+    <div class="layer"><div class="name"><svg class="i"><use href="#i-users"/></svg>User layer</div><div class="chips"><span>Cyber police investigators</span><span>Forensic experts</span><span>Organization security teams</span><span>Authorized analysts</span></div></div>
+    <div class="down"><svg class="i"><use href="#i-arrow-down"/></svg></div>
+    <div class="layer"><div class="name"><svg class="i"><use href="#i-monitor"/></svg>Frontend</div><div class="chips"><span>React</span><span>TypeScript</span><span>Interactive dashboard</span></div></div>
+    <div class="down"><svg class="i"><use href="#i-arrow-down"/></svg></div>
+    <div class="layer"><div class="name"><svg class="i"><use href="#i-server"/></svg>Backend<br>FastAPI</div><div class="chips"><span>Authentication and RBAC</span><span>Incident management</span><span>Threat intel processing</span><span>Evidence management</span></div></div>
+    <div class="downs"><div class="down"><svg class="i"><use href="#i-arrow-down"/></svg></div><div class="down"><svg class="i"><use href="#i-arrow-down"/></svg></div><div class="down"><svg class="i"><use href="#i-arrow-down"/></svg></div></div>
+    <div class="three">
+      <div class="mod"><h3><svg class="i"><use href="#i-bot"/></svg>AI intelligence layer</h3><ul class="dots"><li>Suspicious URL and email analysis</li><li>Threat classification</li><li>Threat correlation</li><li>Incident analysis</li><li>Response advice</li></ul><p>Rule engine with a local Qwen3 4B model (Ollama)</p></div>
+      <div class="mod"><h3><svg class="i"><use href="#i-fingerprint"/></svg>Evidence integrity layer</h3><ul class="dots"><li>Evidence upload</li><li>SHA-256 hash generation</li><li>Hash verification</li><li>Tampering detection</li></ul><p>SHA-256 is hashing, not encryption</p></div>
+      <div class="mod"><h3><svg class="i"><use href="#i-link-2"/></svg>Blockchain layer</h3><ul class="dots"><li>Hyperledger Besu, permissioned (QBFT)</li><li>Evidence hash registration</li><li>Chain-of-custody event hashes</li><li>Timestamped blocks</li></ul><p>Only hashes go on-chain</p></div>
+      <div class="hop" style="right:calc((100% - 26mm)/3)"><svg class="i"><use href="#i-arrow-right"/></svg>hash</div>
+    </div>
+    <div class="downs"><div class="down"><svg class="i"><use href="#i-arrow-down"/></svg></div><div class="down"><svg class="i"><use href="#i-arrow-down"/></svg></div><div></div></div>
+    <div class="layer"><div class="name"><svg class="i"><use href="#i-database"/></svg>Storage layer</div><div class="chips"><span>PostgreSQL: records and custody history</span><span>Off-chain evidence vault (AES-256-GCM)</span><span class="planned">MinIO object storage (planned)</span></div></div>
+
+    <p class="flowtitle">Project workflow</p>
+    <div class="flow">
+      <div class="step"><svg class="i"><use href="#i-file-warning"/></svg>Cyber threat report<em><svg class="i"><use href="#i-arrow-right"/></svg></em></div>
+      <div class="step"><svg class="i"><use href="#i-bot"/></svg>AI analysis<em><svg class="i"><use href="#i-arrow-right"/></svg></em></div>
+      <div class="step"><svg class="i"><use href="#i-network"/></svg>Threat correlation<em><svg class="i"><use href="#i-arrow-right"/></svg></em></div>
+      <div class="step"><svg class="i"><use href="#i-siren"/></svg>Incident creation<em><svg class="i"><use href="#i-arrow-right"/></svg></em></div>
+      <div class="step"><svg class="i"><use href="#i-file-up"/></svg>Evidence upload</div>
+      <div class="step"><svg class="i"><use href="#i-hash"/></svg>SHA-256 hash generation<em><svg class="i"><use href="#i-arrow-right"/></svg></em></div>
+      <div class="step"><svg class="i"><use href="#i-boxes"/></svg>Blockchain registration<em><svg class="i"><use href="#i-arrow-right"/></svg></em></div>
+      <div class="step"><svg class="i"><use href="#i-microscope"/></svg>Forensic verification<em><svg class="i"><use href="#i-arrow-right"/></svg></em></div>
+      <div class="step"><svg class="i"><use href="#i-link-2"/></svg>Custody chain tracking<em><svg class="i"><use href="#i-arrow-right"/></svg></em></div>
+      <div class="step"><svg class="i"><use href="#i-badge-check"/></svg>Incident resolution</div>
+    </div>
+  </section>
+
+  <section id="innovation">
+    <h2>4. Innovative Solutions</h2>
+    <div class="ideas">
+      <div class="idea"><svg class="i"><use href="#i-layers"/></svg><div><h3>Unified platform</h3><p>Threat intelligence and digital evidence in one place.</p></div></div>
+      <div class="idea"><svg class="i"><use href="#i-bot"/></svg><div><h3>AI-assisted analysis</h3><p>Every risk score shows its reasons. AI cannot lower it.</p></div></div>
+      <div class="idea"><svg class="i"><use href="#i-network"/></svg><div><h3>Cross-organization correlation</h3><p>Links reports that share a domain, sender or file.</p></div></div>
+      <div class="idea"><svg class="i"><use href="#i-fingerprint"/></svg><div><h3>SHA-256 integrity checks</h3><p>A single changed byte is detected.</p></div></div>
+      <div class="idea"><svg class="i"><use href="#i-link-2"/></svg><div><h3>Blockchain-backed custody</h3><p>Signed, linked handovers with hashes on Besu.</p></div></div>
+      <div class="idea"><svg class="i"><use href="#i-siren"/></svg><div><h3>Integrated response</h3><p>Cases, tasks and emergency rooms work together.</p></div></div>
+      <div class="idea wide"><svg class="i"><use href="#i-lock"/></svg><div><h3>Role-based secure sharing</h3><p>Personal details are removed, recipients are chosen, and every opening is recorded.</p></div></div>
+    </div>
+  </section>
+</div>
+
+<div class="col">
+  <section id="results">
+    <h2>5. Results and Discussion</h2>
+    <p>A working prototype was built and tested. All screens are real. The incidents in them are <b>fictional demo data</b>.</p>
+    <div class="stats">
+      <div><strong>145/145</strong><span>automated tests passed (131 backend, 14 website)</span></div>
+      <div><strong>12/12</strong><span>user journeys passed in a real browser</span></div>
+      <div><strong>120/120</strong><span>altered copies detected; 40 of 40 exact copies passed</span></div>
+      <div><strong>3.6 s</strong><span>median time to confirm a hash on Besu (32 files)</span></div>
+    </div>
+    <div class="shots">
+      <div>
+        <figure><img src="assets/screenshots/overview.png" alt="" class="crop" style="height:78mm"><figcaption><b>Threat map.</b> 22 demo incidents on one map.</figcaption></figure>
+        <figure><img src="assets/screenshots/graph.png" alt=""><figcaption><b>Threat correlation.</b> Two reports share a domain and a sender: link strength 89 of 100.</figcaption></figure>
+        <figure><img src="assets/screenshots/tamper.png" alt=""><figcaption><b>Tampering detection.</b> One changed byte gives a different SHA-256 hash.</figcaption></figure>
+      </div>
+      <div>
+        <figure><img src="assets/screenshots/copilot.png" alt=""><figcaption><b>Threat analysis.</b> Sample email scores 93. The local AI model wrote the summary.</figcaption></figure>
+        <figure><img src="assets/screenshots/custody.png" alt=""><figcaption><b>Chain of custody.</b> Each event is signed and linked, and its hash is recorded on Besu.</figcaption></figure>
+        <div class="chart">
+          <svg viewBox="0 0 520 246" role="img" aria-label="Median time to register and verify evidence files of 1, 10, 25 and 50 megabytes" font-family="Times New Roman, Liberation Serif, serif" font-size="23">
+            <text x="0" y="18" fill="#000" font-weight="600">Time per file (milliseconds, median of 8 runs)</text>
+            <rect x="0" y="32" width="14" height="14" rx="3" fill="#2e75b6"/><text x="21" y="46" fill="#000" font-size="21">Register (hash and encrypt)</text><rect x="262" y="32" width="14" height="14" rx="3" fill="#c55a11"/><text x="283" y="46" fill="#000" font-size="21">Verify (decrypt and hash)</text>
+            <text x="64" y="88" text-anchor="end" fill="#000" font-size="21">1 MB</text>
+            <path d="M74 66h22.9a4 4 0 0 1 4 4v6a4 4 0 0 1 -4 4h-22.9z" fill="#2e75b6"/><text x="107.9" y="79" fill="#000" font-size="19.5">49</text>
+            <path d="M74 82h11.6a4 4 0 0 1 4 4v6a4 4 0 0 1 -4 4h-11.6z" fill="#c55a11"/><text x="96.6" y="95" fill="#000" font-size="19.5">28</text>
+            <text x="64" y="127" text-anchor="end" fill="#000" font-size="21">10 MB</text>
+            <path d="M74 105h69.3a4 4 0 0 1 4 4v6a4 4 0 0 1 -4 4h-69.3z" fill="#2e75b6"/><text x="154.3" y="118" fill="#000" font-size="19.5">132</text>
+            <path d="M74 121h16.5a4 4 0 0 1 4 4v6a4 4 0 0 1 -4 4h-16.5z" fill="#c55a11"/><text x="101.5" y="134" fill="#000" font-size="19.5">37</text>
+            <text x="64" y="166" text-anchor="end" fill="#000" font-size="21">25 MB</text>
+            <path d="M74 144h185.2a4 4 0 0 1 4 4v6a4 4 0 0 1 -4 4h-185.2z" fill="#2e75b6"/><text x="270.2" y="157" fill="#000" font-size="19.5">342</text>
+            <path d="M74 160h23.2a4 4 0 0 1 4 4v6a4 4 0 0 1 -4 4h-23.2z" fill="#c55a11"/><text x="108.2" y="173" fill="#000" font-size="19.5">49</text>
+            <text x="64" y="205" text-anchor="end" fill="#000" font-size="21">50 MB</text>
+            <path d="M74 183h326.9a4 4 0 0 1 4 4v6a4 4 0 0 1 -4 4h-326.9z" fill="#2e75b6"/><text x="411.9" y="196" fill="#000" font-size="19.5">597</text>
+            <path d="M74 199h34.7a4 4 0 0 1 4 4v6a4 4 0 0 1 -4 4h-34.7z" fill="#c55a11"/><text x="119.7" y="212" fill="#000" font-size="19.5">70</text>
+            <path d="M74 61V219" stroke="#7f7f7f" stroke-width="1"/>
+            <text x="0" y="240" fill="#595959" font-size="19.5">One laptop (Intel Core i5-13450HX), Docker, one user at a time</text>
+          </svg>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="conclusion">
+    <h2>6. Conclusion</h2>
+    <p>SENTINEL CORE joins threat intelligence, AI-assisted analysis, evidence integrity and blockchain-backed custody in one investigation platform. Its records are <b>tamper-evident</b>. They show that a file is unchanged since it was registered, not that it was genuine when collected.</p>
+    <div class="two">
+      <div class="box"><h3>Completed</h3><ul class="dots"><li>Six roles with access control</li><li>Threat analysis and correlation</li><li>Encrypted evidence and hash checks</li><li>Custody hashes on Besu (one validator)</li><li>Live CISA vulnerability feed</li></ul></div>
+      <div class="box next"><h3>Future scope</h3><ul class="dots"><li>More real-world threat feeds</li><li>Advanced AI correlation</li><li>Larger permissioned blockchain</li><li>Authorized agency integration</li><li>Debian-based deployment</li></ul></div>
+    </div>
+  </section>
+
+  <section id="references">
+    <h2>7. References</h2>
+    <ol class="refs">
+      <li><span>[1]</span><span>NIST, <cite>“Secure Hash Standard (SHS),”</cite> FIPS PUB 180-4, Aug. 2015. <a href="https://doi.org/10.6028/NIST.FIPS.180-4">doi:10.6028/NIST.FIPS.180-4</a></span></li>
+      <li><span>[2]</span><span>NIST, <cite>“The NIST Cybersecurity Framework (CSF) 2.0,”</cite> NIST CSWP 29, Feb. 2024. <a href="https://doi.org/10.6028/NIST.CSWP.29">doi:10.6028/NIST.CSWP.29</a></span></li>
+      <li><span>[3]</span><span>K. Kent, S. Chevalier, T. Grance and H. Dang, <cite>“Guide to Integrating Forensic Techniques into Incident Response,”</cite> NIST SP 800-86, Aug. 2006. <a href="https://doi.org/10.6028/NIST.SP.800-86">doi:10.6028/NIST.SP.800-86</a></span></li>
+      <li><span>[4]</span><span>Hyperledger Besu, <cite>“Besu documentation.”</cite> <a href="https://docs.besu-eth.org">docs.besu-eth.org</a> (accessed Dec. 26, 2026).</span></li>
+      <li><span>[5]</span><span>FastAPI, <cite>“FastAPI documentation.”</cite> <a href="https://fastapi.tiangolo.com">fastapi.tiangolo.com</a> (accessed Dec. 26, 2026).</span></li>
+      <li><span>[6]</span><span>OWASP Foundation, <cite>“OWASP Top 10:2025.”</cite> <a href="https://top10.owasp.org/2025/">top10.owasp.org/2025</a> (accessed Dec. 26, 2026).</span></li>
+      <li><span>[7]</span><span>A. H. Lone and R. N. Mir, <cite>“Forensic-chain: Blockchain based digital forensics chain of custody with PoC in Hyperledger Composer,”</cite> Digit. Investig., vol. 28, pp. 44–55, 2019. <a href="https://doi.org/10.1016/j.diin.2019.01.002">doi:10.1016/j.diin.2019.01.002</a></span></li>
+      <li><span>[8]</span><span>S. Bonomi, M. Casini and C. Ciccotelli, <cite>“B-CoC: A Blockchain-Based Chain of Custody for Evidences Management in Digital Forensics,”</cite> in Tokenomics 2019, OASIcs, vol. 71, pp.&nbsp;12:1–&#8288;12:15, 2020. <a href="https://doi.org/10.4230/OASIcs.Tokenomics.2019.12">doi:10.4230/OASIcs.Tokenomics.2019.12</a></span></li>
+      <li><span>[9]</span><span>T. D. Wagner, K. Mahbub, E. Palomar and A. E. Abdallah, <cite>“Cyber threat intelligence sharing: Survey and research directions,”</cite> Comput. Secur., vol. 87, art. 101589, 2019. <a href="https://doi.org/10.1016/j.cose.2019.101589">doi:10.1016/j.cose.2019.101589</a></span></li>
+    </ol>
+  </section>
+</div>
+</main>
+<footer><span>Tech Innovexa Expo 2027</span><span>Student prototype. Not connected to or endorsed by CERT-In, police, courts or any government network.</span></footer>
+</body>
+</html>
