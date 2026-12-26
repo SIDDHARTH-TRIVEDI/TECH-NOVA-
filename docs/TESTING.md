@@ -37,7 +37,7 @@ In PowerShell, set the address first: `$env:BASE_URL = 'http://localhost:8080'`.
 
 **The last flow resets the demo data.** It deletes all cases, so never run this against records you want to keep.
 
-The eleven flows cover sign-in and search, reporting, the copilot, evidence and custody transfer, tamper detection, the digital twin, sharing, emergency rooms, the graph and map, forensic reports, and the demo centre. They also fail when a page logs an error.
+The twelve flows cover sign-in and search, reporting, the copilot, a genuine bank SMS, evidence and custody transfer, tamper detection, the digital twin, sharing, emergency rooms, the graph and map, forensic reports, and the demo centre. They also fail when a page logs an error.
 
 ### Live mode
 

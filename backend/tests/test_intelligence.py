@@ -6,6 +6,8 @@ import uuid
 import httpx
 import pytest
 
+from messages import GENUINE, SCAM, SUBTLE
+
 PHISH = """From: Bank <alert@my-bank-login.example>
 Reply-To: x@other.example
 Dear customer, your account will be suspended within 24 hours. Verify your password at hxxps://my-bank-login[.]example/verify"""
@@ -68,7 +70,7 @@ def test_analysis_says_no_ai_was_used(analyst):
 
 
 def test_analyses_are_private(analyst, officer):
-    made = analyst.post("/api/copilot/analyses", json={"input_type": "url", "text": "https://x.example/login"}).json()
+    made = analyst.post("/api/copilot/analyses", json={"input_type": "sms", "text": "Verify at https://x.example/login"}).json()
     assert officer.get(f"/api/copilot/analyses/{made['id']}/report.pdf").status_code == 404
     assert made["id"] not in officer.get("/api/copilot/analyses").text
 
@@ -143,6 +145,31 @@ def test_bad_ai_answers_fall_back_honestly(gemini, content, status):
     gemini(content, status)
     result, label, uses_ai = providers.analyze(PHISH, "email", {})
     assert not uses_ai and "AI unavailable" in label and "rule engine only" in result["notice"]
+
+
+def test_rules_tell_genuine_messages_from_scams():
+    from app.ai.engine import analyze
+
+    scores = {name: analyze(text, "sms")["risk_score"] for name, text in (GENUINE | SCAM).items()}
+    assert {n for n, s in scores.items() if s >= 28} == set(SCAM), scores
+
+
+@pytest.mark.parametrize("kind, text, limited", [
+    ("sms", GENUINE["upi_debit"], True),       # nothing supports the model
+    ("sms", SUBTLE["courier_kyc"], True),      # a real scam: still "medium", never "low"
+    ("sms", SCAM["family"], False),            # the rules agree
+    ("incident", GENUINE["friend"], False),    # descriptions need the model's judgement
+])
+def test_ai_alone_cannot_call_a_message_dangerous(gemini, kind, text, limited):
+    from app.ai import providers
+
+    gemini(json.dumps(OPINION | {"risk_score": 75}))
+    result, _, uses_ai = providers.analyze(text, kind, {})
+    assert uses_ai and result["ai_reasoning"] == ["Urgent tone"]
+    if limited:
+        assert result["risk_score"] == providers.UNSURE and result["risk_level"] == "medium" and result["category"] == "other" and "75/100" in result["notice"]
+    else:
+        assert result["risk_score"] == 75 and result["category"] == "phishing" and "notice" not in result
 
 
 def test_missing_key_is_not_called_ai(monkeypatch):

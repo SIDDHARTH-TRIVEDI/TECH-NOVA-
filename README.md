@@ -86,7 +86,7 @@ More accounts for other organizations: `hospital`, `campus`, `retail`, `power`, 
 | Feature | Where | What it does |
 |---|---|---|
 | National Cyber Threat Radar | National Threat Radar | Incidents on a map of India, with filters |
-| AI Threat Intelligence Copilot | AI Intelligence Copilot | Scores an email, link, address, hash or report and shows the reason for every point |
+| AI Threat Intelligence Copilot | AI Intelligence Copilot | Scores an email, SMS, link, address, hash or report and shows the reason for every point |
 | Cyber Attack Relationship Graph | Threat Relationship Graph | Shows which incidents share indicators, and why |
 | AI Incident Response Copilot | Incident Response Copilot | Builds a response plan with tasks people assign and finish |
 | Digital Evidence Vault | Evidence Vault | Encrypts, hashes and registers every file |

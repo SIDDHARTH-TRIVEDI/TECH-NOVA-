@@ -29,7 +29,7 @@ from ..text import plural
 
 router = APIRouter(prefix="/api", tags=["Threat intelligence"])
 
-InputType = Literal["url", "email", "ip", "hash", "incident", "report"]
+InputType = Literal["url", "email", "sms", "ip", "hash", "incident", "report"]
 
 
 class AnalysisIn(BaseModel):

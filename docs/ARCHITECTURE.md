@@ -65,7 +65,7 @@ Every incident has an origin: `demo`, `live`, `simulation` or `test`. The interf
 
 ### An analysis
 1. The rule engine always runs. It returns findings, each with the text that caused it.
-2. If an AI model is configured, it adds an opinion that is checked against a fixed format. It cannot lower the score or add indicators.
+2. If an AI model is configured, it adds an opinion that is checked against a fixed format. It cannot lower the score or add indicators. When the rules find little in a message, link, address or hash, it cannot raise the score above medium (40), and the page says that the two disagree.
 3. The result names the engine that produced it. Links are read as text and never opened.
 
 ## Design decisions

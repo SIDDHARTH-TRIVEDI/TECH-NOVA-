@@ -119,6 +119,16 @@ const first = [
     const pdf = await saved(page, () => button('Download PDF').click())
     assert.equal(pdf.subarray(0, 5).toString(), '%PDF-')
   }],
+  ['analyse a genuine bank SMS without calling it a scam', async (as) => {
+    const { page, button } = await as('officer')
+    await page.goto('/app/copilot')
+    await page.getByRole('radio', { name: 'SMS' }).click()
+    await page.getByLabel('Text to analyse').fill('Dear UPI user A/C X1234 debited by 30.00 on date 24Dec26 trf to NAME Refno 123456789012 If not u? call-1800111109 for other services-18001234-SBI')
+    await button('Analyse').click()
+    const score = page.getByText('risk out of 100').locator('..').locator('p').first()
+    await score.waitFor({ timeout: 100_000 })
+    assert.ok(Number(await score.textContent()) < 28, `a genuine SMS scored ${await score.textContent()}`)
+  }],
   ['register evidence, verify it, hand it over and accept it', async (as) => {
     const police = await as('police')
     const { page, button, see, dialog } = police
