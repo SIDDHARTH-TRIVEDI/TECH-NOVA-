@@ -17,7 +17,7 @@ You need Google Chrome, Node.js and the font Times New Roman (part of Windows an
 2. Change the text in `poster.html` with any text editor. Open the file in Chrome to see the result.
 3. Run this in the project folder: `node Tech_Innovexa_Expo_2027_Poster/build.mjs`
 
-The script lists every section with too much text. Shorten that text, or make it smaller in the styles at the top of `poster.html`. The sections share the free space of their column automatically. To see how much space is left, set `VERBOSE=1`.
+The script lists every section with too much text. Shorten that text. The sections share the free space of their column automatically. To see how much space is left, set `VERBOSE=1`.
 
 To change a logo or screenshot, replace the file in `assets/` and keep its name.
 
@@ -31,15 +31,17 @@ To change a logo or screenshot, replace the file in `assets/` and keep its name.
 
 **Results**, measured on 26 December 2026 on one laptop (Intel Core i5-13450HX) with Docker:
 
-- 131 backend tests, 14 website tests and 12 browser flows passed.
+- 180 backend tests, 15 website tests and 15 browser flows passed. The poster names the 180 backend tests. They use demo data.
 - 120 changed copies (one byte, a number, an added line; 40 each) were all detected. All 40 exact copies passed.
 - 32 files (8 each of 1, 10, 25 and 50 MB) were registered and verified. The times include the upload on the same computer. The median time from registration to confirmation on Hyperledger Besu was 3.6 seconds, and the longest was 4.1 seconds.
 - These are results of a prototype with one user at a time. They are not a measure of detection accuracy on real attacks.
+
+The chart shows the median of 8 files for each size.
 
 **Screenshots** come from the real application in demo mode. The incidents, people and organizations in them are fictional.
 
 **Logos** come from the organizer's `Sample Poster.pptx`.
 
-**Design:** the white background, light blue header, Times New Roman, colours, borders and section order come from the organizer's template. The template is 910 × 1210 mm, so its sizes are scaled to 65% for A1: title 96 becomes 63 points, headings 80 become 52, and authors 60 become 39. The body text is smaller than in the template (26.5 points instead of 39), because the full content would not fit otherwise.
+**Design:** the white background, light blue header, Times New Roman, colours, borders and section order come from the organizer's template. The template is 910 × 1210 mm, so its sizes are scaled to 65% for A1: title 96 becomes 63 points, headings 80 become 52, and authors 60 become 39. The body text, captions and references are 60 in the template and 39 points here. Only labels inside figures are smaller. If the text gets longer, shorten it instead of making it smaller.
 
 **Licences:** Lucide icons (ISC), map boundaries by DataMeet (CC BY 4.0).

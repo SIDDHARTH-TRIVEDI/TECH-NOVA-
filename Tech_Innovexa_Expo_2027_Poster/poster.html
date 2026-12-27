@@ -95,6 +95,33 @@ figcaption{font-size:21pt;line-height:1.06;margin-top:1mm}
 .refs cite{font-style:italic}
 footer{height:9mm;display:flex;align-items:center;justify-content:space-between;font-size:18pt;color:var(--grey)}
 img.crop{object-fit:cover;object-position:bottom}
+
+/* Main text at the template's size: 60 points on 910 mm is 39 points on A1. */
+html,body{font-size:39.2pt;line-height:1.08}
+h1{font-size:62.7pt}h2{font-size:52.2pt}.people{font-size:39.2pt}
+.sub{font-size:27pt}.dept{font-size:26.2pt}.aff{font-size:28.8pt;line-height:1.08}
+section{padding:2.5mm 5mm 3mm}
+p+p,p+.dots{margin-top:1.5mm}
+.dots{list-style:none;display:grid;gap:1.3mm}
+.name{font-size:32pt;padding:1.4mm 2.5mm}.name svg{font-size:32pt}
+.layer{grid-template-columns:59mm 1fr}
+.chips>span{font-size:28pt;padding:2.2mm .8mm}
+.down{height:7.6mm}
+.mod h3{font-size:32pt;min-height:0;padding:1.6mm 2.5mm}.mod h3 svg{font-size:30pt}
+.mod ul{font-size:30pt;line-height:1.05;gap:1.1mm}
+.mod li:before{width:2mm;height:2mm;top:.4em;background:var(--blue)}
+.mod li{padding-left:5mm;position:relative}.mod li:before{content:"";position:absolute;left:0;border-radius:50%}
+.hop{top:24mm}.hop svg{font-size:30pt}
+.flowtitle{font-size:39.2pt;margin:2mm 0 1mm}
+.flow{gap:2.4mm 6mm}
+.step{font-size:27pt;padding:3.4mm .3mm;white-space:nowrap}
+.step em{width:6mm;font-size:18pt}
+.shots{gap:2.4mm 5mm;margin-top:2.5mm}
+figure img{object-fit:cover;object-position:top}
+figcaption{font-size:39.2pt;line-height:1.05;margin-top:.6mm;text-align:center}
+.chart{padding:1.5mm 2.5mm;display:flex;align-items:center}
+.refs{font-size:39.2pt;line-height:1.05;gap:1mm}
+.refs li{grid-template-columns:18mm 1fr}
 </style>
 </head>
 <body>
@@ -144,134 +171,116 @@ img.crop{object-fit:cover;object-position:bottom}
 <div class="col">
   <section id="intro">
     <h2>1. Introduction</h2>
-    <p class="lead">One attack often hits many organizations, but each of them sees only its own part.</p>
-    <p>Cyberattacks keep growing, but threat reports stay scattered [9], and the response is delayed. Digital evidence is easy to alter, so investigators must show that it has not changed [3].</p>
-    <p><b>SENTINEL CORE</b> is one platform where organizations, investigators, forensic experts and security teams share threats, coordinate the response and protect evidence.</p>
+    <p class="lead">One attack hits many organizations, but each one sees only its own part.</p>
+    <p>Threat reports stay scattered [4] and the response is slow. Digital evidence is easy to alter, so investigators must show that it has not changed [2]. <b>SENTINEL CORE</b> is one platform to share threats, respond together and protect evidence.</p>
   </section>
 
   <section id="objective">
     <h2>2. Objectives</h2>
-    <ul class="goals">
-      <li>Develop a unified cyber threat intelligence platform.</li>
-      <li>Enable AI-assisted cyber threat analysis.</li>
-      <li>Improve threat sharing across organizations.</li>
-      <li>Preserve digital evidence integrity using SHA-256.</li>
-      <li>Keep blockchain-backed chain-of-custody records.</li>
-      <li>Improve investigation and response coordination.</li>
-      <li>Provide transparent verification and audit trails.</li>
+    <ul class="dots">
+      <li>Share cyber threat intelligence.</li>
+      <li>Analyse threats with AI support.</li>
+      <li>Protect evidence with SHA-256 hashes [1].</li>
+      <li>Record custody on a blockchain [3].</li>
+      <li>Coordinate investigation and response.</li>
+      <li>Keep clear audit trails.</li>
     </ul>
   </section>
 
   <section id="method">
     <h2>3. Methodology/<wbr>Architecture/<wbr>Approach</h2>
-    <div class="layer"><div class="name"><svg class="i"><use href="#i-users"/></svg>User layer</div><div class="chips"><span>Cyber police investigators</span><span>Forensic experts</span><span>Organization security teams</span><span>Authorized analysts</span></div></div>
+    <div class="layer"><div class="name"><svg class="i"><use href="#i-users"/></svg>Users</div><div class="chips"><span>Police</span><span>Forensic experts</span><span>Security teams</span></div></div>
     <div class="down"><svg class="i"><use href="#i-arrow-down"/></svg></div>
-    <div class="layer"><div class="name"><svg class="i"><use href="#i-monitor"/></svg>Frontend</div><div class="chips"><span>React</span><span>TypeScript</span><span>Interactive dashboard</span></div></div>
+    <div class="layer"><div class="name"><svg class="i"><use href="#i-monitor"/></svg>Website</div><div class="chips"><span>React and TypeScript dashboard</span></div></div>
     <div class="down"><svg class="i"><use href="#i-arrow-down"/></svg></div>
-    <div class="layer"><div class="name"><svg class="i"><use href="#i-server"/></svg>Backend<br>FastAPI</div><div class="chips"><span>Authentication and RBAC</span><span>Incident management</span><span>Threat intel processing</span><span>Evidence management</span></div></div>
+    <div class="layer"><div class="name"><svg class="i"><use href="#i-server"/></svg>FastAPI</div><div class="chips"><span>Access control</span><span>Incidents</span><span>Evidence</span></div></div>
     <div class="downs"><div class="down"><svg class="i"><use href="#i-arrow-down"/></svg></div><div class="down"><svg class="i"><use href="#i-arrow-down"/></svg></div><div class="down"><svg class="i"><use href="#i-arrow-down"/></svg></div></div>
     <div class="three">
-      <div class="mod"><h3><svg class="i"><use href="#i-bot"/></svg>AI intelligence layer</h3><ul class="dots"><li>Suspicious URL and email analysis</li><li>Threat classification</li><li>Threat correlation</li><li>Incident analysis</li><li>Response advice</li></ul><p>Rule engine with a local Qwen3 4B model (Ollama)</p></div>
-      <div class="mod"><h3><svg class="i"><use href="#i-fingerprint"/></svg>Evidence integrity layer</h3><ul class="dots"><li>Evidence upload</li><li>SHA-256 hash generation</li><li>Hash verification</li><li>Tampering detection</li></ul><p>SHA-256 is hashing, not encryption</p></div>
-      <div class="mod"><h3><svg class="i"><use href="#i-link-2"/></svg>Blockchain layer</h3><ul class="dots"><li>Hyperledger Besu, permissioned (QBFT)</li><li>Evidence hash registration</li><li>Chain-of-custody event hashes</li><li>Timestamped blocks</li></ul><p>Only hashes go on-chain</p></div>
-      <div class="hop" style="right:calc((100% - 26mm)/3)"><svg class="i"><use href="#i-arrow-right"/></svg>hash</div>
+      <div class="mod"><h3><svg class="i"><use href="#i-bot"/></svg>AI analysis</h3><ul><li>Rules and local Qwen3 model</li><li>Risk score</li><li>Threat links</li></ul></div>
+      <div class="mod"><h3><svg class="i"><use href="#i-fingerprint"/></svg>Integrity</h3><ul><li>SHA-256 hash of each file</li><li>Tampering detection</li></ul></div>
+      <div class="mod"><h3><svg class="i"><use href="#i-link-2"/></svg>Blockchain</h3><ul><li>Hyperledger Besu</li><li>Hashes only, no files</li></ul></div>
+      <div class="hop" style="right:calc((100% - 24mm)/3)"><svg class="i"><use href="#i-arrow-right"/></svg></div>
     </div>
     <div class="downs"><div class="down"><svg class="i"><use href="#i-arrow-down"/></svg></div><div class="down"><svg class="i"><use href="#i-arrow-down"/></svg></div><div></div></div>
-    <div class="layer"><div class="name"><svg class="i"><use href="#i-database"/></svg>Storage layer</div><div class="chips"><span>PostgreSQL: records and custody history</span><span>Off-chain evidence vault (AES-256-GCM)</span><span class="planned">MinIO object storage (planned)</span></div></div>
-
-    <p class="flowtitle">Project workflow</p>
+    <div class="layer"><div class="name"><svg class="i"><use href="#i-database"/></svg>Storage</div><div class="chips"><span>PostgreSQL records</span><span>Encrypted evidence vault</span></div></div>
+    <p class="flowtitle">Workflow</p>
     <div class="flow">
-      <div class="step"><svg class="i"><use href="#i-file-warning"/></svg>Cyber threat report<em><svg class="i"><use href="#i-arrow-right"/></svg></em></div>
-      <div class="step"><svg class="i"><use href="#i-bot"/></svg>AI analysis<em><svg class="i"><use href="#i-arrow-right"/></svg></em></div>
-      <div class="step"><svg class="i"><use href="#i-network"/></svg>Threat correlation<em><svg class="i"><use href="#i-arrow-right"/></svg></em></div>
-      <div class="step"><svg class="i"><use href="#i-siren"/></svg>Incident creation<em><svg class="i"><use href="#i-arrow-right"/></svg></em></div>
-      <div class="step"><svg class="i"><use href="#i-file-up"/></svg>Evidence upload</div>
-      <div class="step"><svg class="i"><use href="#i-hash"/></svg>SHA-256 hash generation<em><svg class="i"><use href="#i-arrow-right"/></svg></em></div>
-      <div class="step"><svg class="i"><use href="#i-boxes"/></svg>Blockchain registration<em><svg class="i"><use href="#i-arrow-right"/></svg></em></div>
-      <div class="step"><svg class="i"><use href="#i-microscope"/></svg>Forensic verification<em><svg class="i"><use href="#i-arrow-right"/></svg></em></div>
-      <div class="step"><svg class="i"><use href="#i-link-2"/></svg>Custody chain tracking<em><svg class="i"><use href="#i-arrow-right"/></svg></em></div>
-      <div class="step"><svg class="i"><use href="#i-badge-check"/></svg>Incident resolution</div>
+      <div class="step">Report<em><svg class="i"><use href="#i-arrow-right"/></svg></em></div>
+      <div class="step">AI analysis<em><svg class="i"><use href="#i-arrow-right"/></svg></em></div>
+      <div class="step">Correlation<em><svg class="i"><use href="#i-arrow-right"/></svg></em></div>
+      <div class="step">Incident<em><svg class="i"><use href="#i-arrow-right"/></svg></em></div>
+      <div class="step">Evidence</div>
+      <div class="step">SHA-256<em><svg class="i"><use href="#i-arrow-right"/></svg></em></div>
+      <div class="step">Blockchain<em><svg class="i"><use href="#i-arrow-right"/></svg></em></div>
+      <div class="step">Verification<em><svg class="i"><use href="#i-arrow-right"/></svg></em></div>
+      <div class="step">Custody<em><svg class="i"><use href="#i-arrow-right"/></svg></em></div>
+      <div class="step">Resolution</div>
     </div>
   </section>
 
   <section id="innovation">
     <h2>4. Innovative Solutions</h2>
-    <div class="ideas">
-      <div class="idea"><svg class="i"><use href="#i-layers"/></svg><div><h3>Unified platform</h3><p>Threat intelligence and digital evidence in one place.</p></div></div>
-      <div class="idea"><svg class="i"><use href="#i-bot"/></svg><div><h3>AI-assisted analysis</h3><p>Every risk score shows its reasons. AI cannot lower it.</p></div></div>
-      <div class="idea"><svg class="i"><use href="#i-network"/></svg><div><h3>Cross-organization correlation</h3><p>Links reports that share a domain, sender or file.</p></div></div>
-      <div class="idea"><svg class="i"><use href="#i-fingerprint"/></svg><div><h3>SHA-256 integrity checks</h3><p>A single changed byte is detected.</p></div></div>
-      <div class="idea"><svg class="i"><use href="#i-link-2"/></svg><div><h3>Blockchain-backed custody</h3><p>Signed, linked handovers with hashes on Besu.</p></div></div>
-      <div class="idea"><svg class="i"><use href="#i-siren"/></svg><div><h3>Integrated response</h3><p>Cases, tasks and emergency rooms work together.</p></div></div>
-      <div class="idea wide"><svg class="i"><use href="#i-lock"/></svg><div><h3>Role-based secure sharing</h3><p>Personal details are removed, recipients are chosen, and every opening is recorded.</p></div></div>
-    </div>
+    <ul class="dots">
+      <li>Threats and evidence on one platform</li>
+      <li>AI risk scores that show their reasons</li>
+      <li>Links between organizations’ reports</li>
+      <li>Custody hashes on a permissioned blockchain</li>
+      <li>Response plans and emergency rooms</li>
+      <li>Role-based sharing that hides personal data</li>
+    </ul>
   </section>
 </div>
 
 <div class="col">
   <section id="results">
     <h2>5. Results and Discussion</h2>
-    <p>A working prototype was built and tested. All screens are real. The incidents in them are <b>fictional demo data</b>.</p>
-    <div class="stats">
-      <div><strong>145/145</strong><span>automated tests passed (131 backend, 14 website)</span></div>
-      <div><strong>12/12</strong><span>user journeys passed in a real browser</span></div>
-      <div><strong>120/120</strong><span>altered copies detected; 40 of 40 exact copies passed</span></div>
-      <div><strong>3.6 s</strong><span>median time to confirm a hash on Besu (32 files)</span></div>
-    </div>
+    <p>We built and tested a working prototype. The screens show <b>fictional demo data</b>.</p>
+    <ul class="dots">
+      <li><b>180 of 180</b> automated backend tests passed.</li>
+      <li><b>120 of 120</b> altered files were detected.</li>
+      <li><b>3.6 s</b> to confirm a hash on Besu [5] (median).</li>
+    </ul>
     <div class="shots">
-      <div>
-        <figure><img src="assets/screenshots/overview.png" alt="" class="crop" style="height:78mm"><figcaption><b>Threat map.</b> 22 demo incidents on one map.</figcaption></figure>
-        <figure><img src="assets/screenshots/graph.png" alt=""><figcaption><b>Threat correlation.</b> Two reports share a domain and a sender: link strength 89 of 100.</figcaption></figure>
-        <figure><img src="assets/screenshots/tamper.png" alt=""><figcaption><b>Tampering detection.</b> One changed byte gives a different SHA-256 hash.</figcaption></figure>
-      </div>
-      <div>
-        <figure><img src="assets/screenshots/copilot.png" alt=""><figcaption><b>Threat analysis.</b> Sample email scores 93. The local AI model wrote the summary.</figcaption></figure>
-        <figure><img src="assets/screenshots/custody.png" alt=""><figcaption><b>Chain of custody.</b> Each event is signed and linked, and its hash is recorded on Besu.</figcaption></figure>
-        <div class="chart">
-          <svg viewBox="0 0 520 246" role="img" aria-label="Median time to register and verify evidence files of 1, 10, 25 and 50 megabytes" font-family="Times New Roman, Liberation Serif, serif" font-size="23">
-            <text x="0" y="18" fill="#000" font-weight="600">Time per file (milliseconds, median of 8 runs)</text>
-            <rect x="0" y="32" width="14" height="14" rx="3" fill="#2e75b6"/><text x="21" y="46" fill="#000" font-size="21">Register (hash and encrypt)</text><rect x="262" y="32" width="14" height="14" rx="3" fill="#c55a11"/><text x="283" y="46" fill="#000" font-size="21">Verify (decrypt and hash)</text>
-            <text x="64" y="88" text-anchor="end" fill="#000" font-size="21">1 MB</text>
-            <path d="M74 66h22.9a4 4 0 0 1 4 4v6a4 4 0 0 1 -4 4h-22.9z" fill="#2e75b6"/><text x="107.9" y="79" fill="#000" font-size="19.5">49</text>
-            <path d="M74 82h11.6a4 4 0 0 1 4 4v6a4 4 0 0 1 -4 4h-11.6z" fill="#c55a11"/><text x="96.6" y="95" fill="#000" font-size="19.5">28</text>
-            <text x="64" y="127" text-anchor="end" fill="#000" font-size="21">10 MB</text>
-            <path d="M74 105h69.3a4 4 0 0 1 4 4v6a4 4 0 0 1 -4 4h-69.3z" fill="#2e75b6"/><text x="154.3" y="118" fill="#000" font-size="19.5">132</text>
-            <path d="M74 121h16.5a4 4 0 0 1 4 4v6a4 4 0 0 1 -4 4h-16.5z" fill="#c55a11"/><text x="101.5" y="134" fill="#000" font-size="19.5">37</text>
-            <text x="64" y="166" text-anchor="end" fill="#000" font-size="21">25 MB</text>
-            <path d="M74 144h185.2a4 4 0 0 1 4 4v6a4 4 0 0 1 -4 4h-185.2z" fill="#2e75b6"/><text x="270.2" y="157" fill="#000" font-size="19.5">342</text>
-            <path d="M74 160h23.2a4 4 0 0 1 4 4v6a4 4 0 0 1 -4 4h-23.2z" fill="#c55a11"/><text x="108.2" y="173" fill="#000" font-size="19.5">49</text>
-            <text x="64" y="205" text-anchor="end" fill="#000" font-size="21">50 MB</text>
-            <path d="M74 183h326.9a4 4 0 0 1 4 4v6a4 4 0 0 1 -4 4h-326.9z" fill="#2e75b6"/><text x="411.9" y="196" fill="#000" font-size="19.5">597</text>
-            <path d="M74 199h34.7a4 4 0 0 1 4 4v6a4 4 0 0 1 -4 4h-34.7z" fill="#c55a11"/><text x="119.7" y="212" fill="#000" font-size="19.5">70</text>
-            <path d="M74 61V219" stroke="#7f7f7f" stroke-width="1"/>
-            <text x="0" y="240" fill="#595959" font-size="19.5">One laptop (Intel Core i5-13450HX), Docker, one user at a time</text>
+      <figure><img style="height:85mm" src="assets/screenshots/graph.png" alt=""><figcaption>Threat correlation</figcaption></figure>
+      <figure><img style="height:85mm" src="assets/screenshots/copilot.png" alt=""><figcaption>AI threat analysis</figcaption></figure>
+      <figure><img style="height:79mm;object-position:bottom" src="assets/screenshots/overview.png" alt=""><figcaption>Threat map</figcaption></figure>
+      <figure><img style="height:79mm;padding-bottom:4.5mm;background:#0b1220" src="assets/screenshots/custody.png" alt=""><figcaption>Chain of custody</figcaption></figure>
+      <figure><img style="height:70mm" src="assets/screenshots/tamper.png" alt=""><figcaption>Tampering detected</figcaption></figure>
+      <figure><div class="chart" style="height:70mm">
+          <svg viewBox="0 0 520 262" role="img" aria-label="Median time to register and verify evidence files of 1, 10, 25 and 50 megabytes" font-family="Times New Roman, Liberation Serif, serif" font-size="35">
+            <rect x="0" y="6" width="24" height="24" rx="4" fill="#2e75b6"/><text x="34" y="30">Register</text><rect x="210" y="6" width="24" height="24" rx="4" fill="#c55a11"/><text x="244" y="30">Verify</text>
+            <text x="100" y="80" text-anchor="end" font-size="33">1 MB</text>
+            <path d="M112 44h22.2a4 4 0 0 1 4 4v14a4 4 0 0 1 -4 4h-22.2z" fill="#2e75b6"/><text x="147.2" y="64" font-size="28">49</text>
+            <path d="M112 69h11.2a4 4 0 0 1 4 4v14a4 4 0 0 1 -4 4h-11.2z" fill="#c55a11"/><text x="136.2" y="89" font-size="28">28</text>
+            <text x="100" y="135" text-anchor="end" font-size="33">10 MB</text>
+            <path d="M112 99h67.2a4 4 0 0 1 4 4v14a4 4 0 0 1 -4 4h-67.2z" fill="#2e75b6"/><text x="192.2" y="119" font-size="28">132</text>
+            <path d="M112 124h15.9a4 4 0 0 1 4 4v14a4 4 0 0 1 -4 4h-15.9z" fill="#c55a11"/><text x="140.9" y="144" font-size="28">37</text>
+            <text x="100" y="190" text-anchor="end" font-size="33">25 MB</text>
+            <path d="M112 154h179.9a4 4 0 0 1 4 4v14a4 4 0 0 1 -4 4h-179.9z" fill="#2e75b6"/><text x="304.9" y="174" font-size="28">342</text>
+            <path d="M112 179h22.4a4 4 0 0 1 4 4v14a4 4 0 0 1 -4 4h-22.4z" fill="#c55a11"/><text x="147.4" y="199" font-size="28">49</text>
+            <text x="100" y="245" text-anchor="end" font-size="33">50 MB</text>
+            <path d="M112 209h317.7a4 4 0 0 1 4 4v14a4 4 0 0 1 -4 4h-317.7z" fill="#2e75b6"/><text x="442.7" y="229" font-size="28">597</text>
+            <path d="M112 234h33.6a4 4 0 0 1 4 4v14a4 4 0 0 1 -4 4h-33.6z" fill="#c55a11"/><text x="158.6" y="254" font-size="28">70</text>
+            <path d="M112 40V262" stroke="#7f7f7f" stroke-width="1.5"/>
           </svg>
-        </div>
-      </div>
+      </div><figcaption>Time per file (ms)</figcaption></figure>
     </div>
   </section>
 
   <section id="conclusion">
     <h2>6. Conclusion</h2>
-    <p>SENTINEL CORE joins threat intelligence, AI-assisted analysis, evidence integrity and blockchain-backed custody in one investigation platform. Its records are <b>tamper-evident</b>. They show that a file is unchanged since it was registered, not that it was genuine when collected.</p>
-    <div class="two">
-      <div class="box"><h3>Completed</h3><ul class="dots"><li>Six roles with access control</li><li>Threat analysis and correlation</li><li>Encrypted evidence and hash checks</li><li>Custody hashes on Besu (one validator)</li><li>Live CISA vulnerability feed</li></ul></div>
-      <div class="box next"><h3>Future scope</h3><ul class="dots"><li>More real-world threat feeds</li><li>Advanced AI correlation</li><li>Larger permissioned blockchain</li><li>Authorized agency integration</li><li>Debian-based deployment</li></ul></div>
-    </div>
+    <p>SENTINEL CORE joins threat intelligence, AI analysis and evidence protection. Its <b>tamper-evident</b> records show that a file is unchanged since it was registered, not that it was genuine.</p>
+    <p><b>Future scope:</b> more threat feeds, a larger blockchain network and use by authorized agencies.</p>
   </section>
 
   <section id="references">
     <h2>7. References</h2>
     <ol class="refs">
-      <li><span>[1]</span><span>NIST, <cite>“Secure Hash Standard (SHS),”</cite> FIPS PUB 180-4, Aug. 2015. <a href="https://doi.org/10.6028/NIST.FIPS.180-4">doi:10.6028/NIST.FIPS.180-4</a></span></li>
-      <li><span>[2]</span><span>NIST, <cite>“The NIST Cybersecurity Framework (CSF) 2.0,”</cite> NIST CSWP 29, Feb. 2024. <a href="https://doi.org/10.6028/NIST.CSWP.29">doi:10.6028/NIST.CSWP.29</a></span></li>
-      <li><span>[3]</span><span>K. Kent, S. Chevalier, T. Grance and H. Dang, <cite>“Guide to Integrating Forensic Techniques into Incident Response,”</cite> NIST SP 800-86, Aug. 2006. <a href="https://doi.org/10.6028/NIST.SP.800-86">doi:10.6028/NIST.SP.800-86</a></span></li>
-      <li><span>[4]</span><span>Hyperledger Besu, <cite>“Besu documentation.”</cite> <a href="https://docs.besu-eth.org">docs.besu-eth.org</a> (accessed Dec. 26, 2026).</span></li>
-      <li><span>[5]</span><span>FastAPI, <cite>“FastAPI documentation.”</cite> <a href="https://fastapi.tiangolo.com">fastapi.tiangolo.com</a> (accessed Dec. 26, 2026).</span></li>
-      <li><span>[6]</span><span>OWASP Foundation, <cite>“OWASP Top 10:2025.”</cite> <a href="https://top10.owasp.org/2025/">top10.owasp.org/2025</a> (accessed Dec. 26, 2026).</span></li>
-      <li><span>[7]</span><span>A. H. Lone and R. N. Mir, <cite>“Forensic-chain: Blockchain based digital forensics chain of custody with PoC in Hyperledger Composer,”</cite> Digit. Investig., vol. 28, pp. 44–55, 2019. <a href="https://doi.org/10.1016/j.diin.2019.01.002">doi:10.1016/j.diin.2019.01.002</a></span></li>
-      <li><span>[8]</span><span>S. Bonomi, M. Casini and C. Ciccotelli, <cite>“B-CoC: A Blockchain-Based Chain of Custody for Evidences Management in Digital Forensics,”</cite> in Tokenomics 2019, OASIcs, vol. 71, pp.&nbsp;12:1–&#8288;12:15, 2020. <a href="https://doi.org/10.4230/OASIcs.Tokenomics.2019.12">doi:10.4230/OASIcs.Tokenomics.2019.12</a></span></li>
-      <li><span>[9]</span><span>T. D. Wagner, K. Mahbub, E. Palomar and A. E. Abdallah, <cite>“Cyber threat intelligence sharing: Survey and research directions,”</cite> Comput. Secur., vol. 87, art. 101589, 2019. <a href="https://doi.org/10.1016/j.cose.2019.101589">doi:10.1016/j.cose.2019.101589</a></span></li>
+      <li><span>[1]</span><span>NIST, <cite>Secure Hash Standard</cite>, 2015. <a href="https://doi.org/10.6028/NIST.FIPS.180-4">doi:10.6028/NIST.FIPS.180-4</a></span></li>
+      <li><span>[2]</span><span>K. Kent et al., NIST SP 800-86, 2006. <a href="https://doi.org/10.6028/NIST.SP.800-86">doi:10.6028/NIST.SP.800-86</a></span></li>
+      <li><span>[3]</span><span>A. Lone and R. Mir, <cite>Digit. Investig.</cite>, 2019. <a href="https://doi.org/10.1016/j.diin.2019.01.002">doi:10.1016/j.diin.2019.01.002</a></span></li>
+      <li><span>[4]</span><span>T. Wagner et al., <cite>Comput. Secur.</cite>, 2019. <a href="https://doi.org/10.1016/j.cose.2019.101589">doi:10.1016/j.cose.2019.101589</a></span></li>
+      <li><span>[5]</span><span>Hyperledger Besu, <a href="https://docs.besu-eth.org">docs.besu-eth.org</a></span></li>
     </ol>
   </section>
 </div>
