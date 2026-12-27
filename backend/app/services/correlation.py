@@ -5,7 +5,7 @@ from collections import Counter, defaultdict
 from math import sqrt
 
 from sqlalchemy import delete, func, or_, select
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session, selectinload
 
 from ..ai import indicators as ioc
 from ..models import Incident, IncidentIndicator, Indicator, ThreatRelationship
@@ -81,14 +81,15 @@ def similarity(a: Counter, b: Counter) -> float:
     return dot / (sqrt(sum(c * c for c in a.values())) * sqrt(sum(c * c for c in b.values())))
 
 
-def compare(a: Incident, b: Incident) -> tuple[int, list[dict]]:
-    """Strength from 0 to 100, and the reasons. Needs a shared indicator or very similar wording."""
+def compare(a: Incident, b: Incident, bags: dict | None = None) -> tuple[int, list[dict]]:
+    """Strength from 0 to 100, and the reasons. Needs a shared indicator or very similar wording.
+    bags: the words of each description by incident id, so that comparing many incidents counts them once."""
     reasons, remaining = [], 1.0
     shared = {(i.type, i.value) for i in a.indicators} & {(i.type, i.value) for i in b.indicators}
     for kind, value in sorted(shared, key=lambda i: (-WEIGHTS[i[0]], i[1])):
         reasons.append({"kind": "indicator", "type": kind, "value": value, "text": CAVEATS[kind]})
         remaining *= 1 - WEIGHTS[kind]
-    alike = similarity(words(a.description), words(b.description))
+    alike = similarity(bags[a.id], bags[b.id]) if bags else similarity(words(a.description), words(b.description))
     if alike >= 0.6:
         reasons.append({"kind": "wording", "text": f"The descriptions use similar wording ({alike:.0%} match)."})
         remaining *= 1 - 0.35 * alike
@@ -123,6 +124,25 @@ def refresh(session: Session, incident: Incident) -> list[ThreatRelationship]:
     session.add_all(links)
     session.flush()
     return links
+
+
+def refresh_many(session: Session, incidents: list[Incident]) -> dict:
+    """The same comparison for a whole batch of new incidents. Returns how many links each one has."""
+    session.flush()
+    new = {i.id for i in incidents}
+    others = [i for i in session.scalars(select(Incident).where(Incident.origin != "test").options(selectinload(Incident.indicators))) if i.id not in new]
+    bags = {i.id: words(i.description) for i in [*incidents, *others]}
+    counts = dict.fromkeys(new, 0)
+    for index, incident in enumerate(incidents):
+        for other in [*incidents[index + 1 :], *others]:
+            strength, reasons = compare(incident, other, bags)
+            if strength >= 30:
+                first, second = sorted((incident, other), key=lambda i: i.number)
+                session.add(ThreatRelationship(a=first, b=second, strength=strength, reasons=reasons))
+                for key in (incident.id, other.id):
+                    counts[key] = counts.get(key, 0) + 1
+    session.flush()
+    return counts
 
 
 def related(session: Session, incident_id) -> list[tuple[Incident, ThreatRelationship]]:

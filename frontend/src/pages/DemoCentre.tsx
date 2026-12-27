@@ -52,7 +52,7 @@ export function DemoCentre() {
           <ErrorNote error={error} className="mb-4" />
           <div className="grid gap-4 lg:grid-cols-2">{data.tests.map((test) => <TestCard key={test.key} test={test} run={results[test.key] ?? test.last} running={running === test.key} waiting={busy} onRun={() => void run(() => execute(test.key))} />)}</div>
           <Note className="mt-5">These checks show that features work together. The automated test suite in the project covers permissions, failures and security in more depth.</Note>
-          <FormDialog open={resetting} onClose={() => setResetting(false)} danger title="Reset the demo data?" submit="Delete and reload" description="Every incident, investigation, evidence file, room and log entry is deleted, and the fictional scenario is loaded again. This cannot be undone." onSubmit={async (form) => { await change('POST', '/demo/reset', { confirm: form.get('confirm') }); toast('The demo scenario was loaded again. Sign in to continue.'); await signOut() }}>
+          <FormDialog open={resetting} onClose={() => setResetting(false)} danger title="Reset the demo data?" submit="Delete and reload" description="Every incident, investigation, evidence file, room, log entry and Data Lab dataset is deleted, and the fictional scenario is loaded again. This cannot be undone." onSubmit={async (form) => { await change('POST', '/demo/reset', { confirm: form.get('confirm') }); toast('The demo scenario was loaded again. Sign in to continue.'); await signOut() }}>
             {own && <Note tone="critical">This also deletes records that people created here: {own}.</Note>}<Input label="Type RESET to confirm" name="confirm" required pattern="RESET" autoComplete="off" />
           </FormDialog>
         </>

@@ -33,7 +33,7 @@ def log_activity(session: Session, investigation: Investigation | None, user: Us
 
 def create(
     session: Session, user: User, investigation: Investigation | None, stream: BinaryIO, size: int, name: str,
-    description="", source="", collected_at: datetime | None = None, origin="live",
+    description="", source="", collected_at: datetime | None = None, origin="live", dataset_id=None,
 ) -> Evidence:
     if investigation and investigation.status == "closed":
         raise HTTPException(409, "The investigation is closed, so evidence can no longer be added")
@@ -49,7 +49,7 @@ def create(
         evidence = Evidence(
             id=evidence_id, number=number, investigation_id=investigation.id if investigation else None,
             filename=name, kind=kind, description=description, source=source, collected_at=collected_at or now(),
-            size=stored, sha256=sha256, uploader=user, custodian=user, origin=origin, created_at=now(),
+            size=stored, sha256=sha256, uploader=user, custodian=user, origin=origin, dataset_id=dataset_id, created_at=now(),
         )
         session.add(evidence)
         session.flush()

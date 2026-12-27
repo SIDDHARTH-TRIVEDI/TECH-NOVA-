@@ -125,6 +125,8 @@ def list_users(session: Db, user: allow("user.manage")):
 @router.post("/users", status_code=201)
 def create_user(body: UserIn, session: Db, user: allow("user.manage")):
     org = get_or_404(session, Organization, body.org_id, "Organization")
+    if org.dataset_id:
+        raise HTTPException(422, "This organization belongs to a Data Lab dataset and disappears with it. Choose another one")
     check_role(body.role, org)
     if session.scalar(select(User.id).where(User.email == body.email)):
         raise HTTPException(409, "This email already has an account")

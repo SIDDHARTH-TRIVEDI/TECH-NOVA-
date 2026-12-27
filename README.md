@@ -39,7 +39,7 @@ Open <http://127.0.0.1:5173>. Data is stored in `.sentinel-core-data` in your ho
 | `DEMO_MODE` in `.env` | `false` | `true` |
 | Starts with | Nothing. You create the first administrator. | Fictional organizations, people and incidents, labelled DEMO DATA |
 | Vulnerability feed | Real | Real |
-| Sample texts, Demo & Testing Centre | Hidden | Available |
+| Sample texts, Demo & Testing Centre, Data Lab | Hidden | Available |
 
 Give each mode a database of its own, so fictional and real records never mix. The project name does that. To switch, run `docker compose down` first (it keeps the data), change **both** lines in `.env`, and run `docker compose up -d --build --wait`:
 
@@ -81,7 +81,7 @@ These work only in demo mode. Choose a role on the sign-in page, or use the pass
 
 More accounts for other organizations: `hospital`, `campus`, `retail`, `power`, `police2` and `forensic2`, all `@sentinel.demo`.
 
-## The 12 features, and the live feed
+## The 12 features, the Data Lab and the live feed
 
 | Feature | Where | What it does |
 |---|---|---|
@@ -97,6 +97,7 @@ More accounts for other organizations: `hospital`, `campus`, `retail`, `power`, 
 | Secure Intelligence Sharing | Intelligence Sharing | Removes personal details, limits recipients and records who opened an item |
 | Emergency Cyber Coordination Room | Emergency Coordination | One place for several organizations during a serious incident |
 | Threat Intelligence Early Warning | Early Warning Centre | Finds patterns across reports, with the observations behind them |
+| SENTINEL DATA LAB (demo mode) | Data Lab | Makes practice data and complete scenarios, imports research datasets, tests the platform, and guides a demonstration in Judge Mode |
 | Live vulnerability feed | Live Vulnerability Feed | Real vulnerabilities that attackers use now, with search and advice |
 
 ## Settings
@@ -110,14 +111,31 @@ More accounts for other organizations: `hospital`, `campus`, `retail`, `power`, 
 
 Run `docker compose up -d` after a change.
 
+## Block explorer (optional)
+
+[Blockscout](https://github.com/blockscout/blockscout), an independent program, shows the blocks, transactions and contract of the private Besu network at <http://localhost:8083>. It only reads the blockchain, has a database of its own and needs about 0.8 GB of memory.
+
+```
+docker compose --profile explorer up -d --wait explorer
+node contracts/verify.mjs
+```
+
+The first command downloads about 0.5 GB once. The second is needed once per network and after new contracts: Blockscout compiles `EvidenceRegistry.sol` and compares it with the contract on the blockchain. After that, everything works without internet.
+
+To compare a record, open an evidence item, select **Show proof** next to a custody event and copy the transaction. Paste it into the search field of the explorer and select **View details**: `sha256Hash` is the hash of that event. In the evidence step of Judge Mode, the transaction belongs to the file, and `sha256Hash` is the SHA-256 of the file. Balances and contract code always show the current state, also for old blocks.
+
+- Stop only the explorer: `docker compose --profile explorer stop explorer explorer-web explorer-api explorer-db`
+- Stop everything while the explorer runs: `docker compose --profile explorer down`
+
 ## Troubleshooting
 
 | Problem | Solution |
 |---|---|
 | `run scripts/setup first` | `.env` is missing. Run the setup script. |
-| A port is already in use | Set `WEB_PORT`, `POSTGRES_PORT` or `BESU_PORT` in `.env`. |
+| A port is already in use | Set `WEB_PORT`, `POSTGRES_PORT`, `BESU_PORT` or `EXPLORER_PORT` in `.env`. |
 | The API cannot sign in to PostgreSQL | `.env` was created again, but the database still has the old password. Restore the old `.env`. For demo data only, `docker compose down -v` **deletes everything** and starts fresh. |
 | "Waiting for ledger" does not go away | Check `docker compose ps besu` and `docker compose logs besu`. Records are kept and sent once Besu is back. |
+| `docker compose down` says "Resource is still in use" | The block explorer is running. Use `docker compose --profile explorer down`. |
 | "Too many attempts" at sign-in | Wait a few minutes. Failed sign-ins are limited. |
 | Evidence cannot be opened | `MASTER_KEY` is different from the one used when the file was added. |
 | Windows blocks the script | Use the full command above, with `-ExecutionPolicy Bypass`. |
@@ -133,6 +151,7 @@ Run `docker compose up -d` after a change.
 - [Security and limits](docs/SECURITY.md): what the platform proves, and what it does not
 - [API](docs/API.md): all endpoints
 - [Testing](docs/TESTING.md): automated tests and a manual end-to-end check
+- Data Lab: [generator](docs/data-lab/DATA_GENERATOR_GUIDE.md), [scenarios](docs/data-lab/SCENARIO_GUIDE.md), [dataset format and import](docs/data-lab/DATASET_FORMAT.md), [tests](docs/data-lab/TESTING_GUIDE.md) and [judge demonstration](docs/data-lab/JUDGE_DEMO_GUIDE.md)
 - [Presentation](docs/PRESENTATION.md): a six-minute hackathon demo
 - [Debian setup](docs/DEBIAN.md)
 

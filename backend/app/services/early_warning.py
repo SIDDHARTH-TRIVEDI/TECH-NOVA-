@@ -119,7 +119,7 @@ def detect(incidents: list[Incident], at: datetime) -> list[dict]:
 
 def run(session: Session, notify=True) -> dict:
     """Refresh the alerts. An acknowledged alert becomes active again only when new incidents join it."""
-    query = select(Incident).where(Incident.origin.in_(("demo", "live"))).options(selectinload(Incident.indicators))
+    query = select(Incident).where(Incident.origin.in_(("demo", "live", "synthetic"))).options(selectinload(Incident.indicators))
     found = {item["key"]: item for item in detect(list(session.scalars(query)), now())}
     existing = {alert.key: alert for alert in session.scalars(select(Alert))}
     created, updated = [], 0

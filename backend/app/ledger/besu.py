@@ -22,6 +22,7 @@ RECORD = keccak(text="record(bytes32,bytes32)")[:4]
 GET = keccak(text="get(bytes32)")[:4]
 RECORDED = "0x" + keccak(text="EvidenceRecorded(bytes32,bytes32,uint64)").hex()
 WAIT_SECONDS = 30
+PAUSE_SECONDS = 3  # after a failed connection
 
 
 class BesuLedger:
@@ -36,9 +37,13 @@ class BesuLedger:
         address = keccak(rlp.encode([self._signer.public_key.to_canonical_address(), 0]))[-20:]
         self.contract = "0x" + address.hex()
         self._http = httpx.Client(timeout=5)
+        self._down_until = 0.0
         self._lock = threading.Lock()  # transactions are numbered, so only one batch may run at a time
 
     def _rpc(self, method: str, *params):
+        # A page may ask about many records. When the node is down, only the first question waits for the timeout.
+        if time.monotonic() < self._down_until:
+            raise LedgerUnavailable("The blockchain could not be reached")
         try:
             response = self._http.post(
                 settings.besu_url, json={"jsonrpc": "2.0", "method": method, "params": params, "id": 1}
@@ -46,6 +51,7 @@ class BesuLedger:
             response.raise_for_status()
             body = response.json()
         except (httpx.HTTPError, ValueError) as error:
+            self._down_until = time.monotonic() + PAUSE_SECONDS
             raise LedgerUnavailable("The blockchain could not be reached") from error
         if "error" in body:
             raise LedgerUnavailable(f"The blockchain refused the request: {body['error'].get('message')}")

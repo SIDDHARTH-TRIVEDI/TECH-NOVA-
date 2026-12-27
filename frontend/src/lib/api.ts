@@ -34,15 +34,18 @@ export async function get<T>(path: string, signal?: AbortSignal): Promise<T> {
   return (await send(path, { signal })).json()
 }
 
+/** Makes every visible view load itself again. */
+export const refresh = () => void window.dispatchEvent(new Event(CHANGED))
+
 /** Any change to data. Afterwards every visible view loads itself again. */
-export async function change<T = unknown>(method: 'POST' | 'PATCH' | 'PUT' | 'DELETE', path: string, body?: unknown): Promise<T> {
+export async function change<T = unknown>(method: 'POST' | 'PATCH' | 'PUT' | 'DELETE', path: string, body?: unknown, quiet = false): Promise<T> {
   const form = body instanceof FormData
   const response = await send(path, {
     method,
     body: body === undefined ? undefined : form ? body : JSON.stringify(body),
     headers: body === undefined || form ? undefined : { 'Content-Type': 'application/json' },
   })
-  window.dispatchEvent(new Event(CHANGED))
+  if (!quiet) refresh()
   return response.status === 204 ? (undefined as T) : response.json()
 }
 

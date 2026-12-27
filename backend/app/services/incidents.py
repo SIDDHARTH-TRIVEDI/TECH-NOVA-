@@ -30,8 +30,9 @@ def make_plan(session: Session, incident: Incident, user: User) -> ResponsePlan:
     return plan
 
 
-def create(session: Session, user: User, data: dict, extra_indicators: list[dict] = (), origin="live", quiet=False) -> Incident:
-    """Save an incident, then link indicators, look for related incidents and prepare the response."""
+def create(session: Session, user: User, data: dict, extra_indicators: list[dict] = (), origin="live", quiet=False, extract=True, link=True, plan=True) -> Incident:
+    """Save an incident, then link indicators, look for related incidents and prepare the response.
+    extract=False takes only the given indicators. link=False leaves the comparison to correlation.refresh_many. plan=False prepares no response."""
     fields = dict(data)
     created_at = fields.pop("created_at", None) or now()
     org = fields.pop("org", None) or user.org
@@ -49,13 +50,13 @@ def create(session: Session, user: User, data: dict, extra_indicators: list[dict
     session.flush()
 
     text = f"{incident.title}\n{incident.description}"
-    added = correlation.attach(session, incident, [*extra_indicators, *ioc.extract(text)])
+    added = correlation.attach(session, incident, [*extra_indicators, *(ioc.extract(text) if extract else ())])
     if added:
         add_event(incident, user, f"Recorded {plural(len(added), 'indicator')}", at=created_at)
-    links = correlation.refresh(session, incident)
+    links = correlation.refresh(session, incident) if link else ()
     if links:
         add_event(incident, user, f"Found {plural(len(links), 'possibly related incident')}", at=created_at)
-    if get_settings(session)["auto_response_plan"]:
+    if plan and get_settings(session)["auto_response_plan"]:
         make_plan(session, incident, user)
     if not quiet:
         if incident.severity in ("high", "critical") and origin != "test":

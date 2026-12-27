@@ -29,6 +29,13 @@ const Investigations = page(() => import('./pages/Investigations'), 'Investigati
 const InvestigationPage = page(() => import('./pages/InvestigationPage'), 'InvestigationPage')
 const Twin = page(() => import('./pages/Twin'), 'Twin')
 const DemoCentre = page(() => import('./pages/DemoCentre'), 'DemoCentre')
+const DataLab = page(() => import('./pages/datalab/Dashboard'), 'DataLab')
+const LabGenerate = page(() => import('./pages/datalab/Generate'), 'Generate')
+const LabScenarios = page(() => import('./pages/datalab/Scenarios'), 'Scenarios')
+const LabImport = page(() => import('./pages/datalab/Import'), 'Import')
+const LabTestCentre = page(() => import('./pages/datalab/TestCentre'), 'TestCentre')
+const LabJudge = page(() => import('./pages/datalab/Judge'), 'Judge')
+const LabDatasetPage = page(() => import('./pages/datalab/DatasetPage'), 'DatasetPage')
 const Organizations = page(() => import('./pages/Organizations'), 'Organizations')
 const Audit = page(() => import('./pages/Audit'), 'Audit')
 const Settings = page(() => import('./pages/Settings'), 'Settings')
@@ -89,6 +96,13 @@ export function App() {
           <Route path="investigations/:id" element={<InvestigationPage />} />
           <Route path="twin" element={<Twin />} />
           <Route path="demo" element={<DemoCentre />} />
+          <Route path="data-lab" element={<DataLab />} />
+          <Route path="data-lab/generate" element={<LabGenerate />} />
+          <Route path="data-lab/scenarios" element={<LabScenarios />} />
+          <Route path="data-lab/import" element={<LabImport />} />
+          <Route path="data-lab/tests" element={<LabTestCentre />} />
+          <Route path="data-lab/judge" element={<LabJudge />} />
+          <Route path="data-lab/datasets/:id" element={<LabDatasetPage />} />
           <Route path="organizations" element={<Organizations />} />
           <Route path="audit" element={<Audit />} />
           <Route path="settings" element={<Settings />} />

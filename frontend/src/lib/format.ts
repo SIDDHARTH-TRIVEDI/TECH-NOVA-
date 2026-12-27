@@ -2,7 +2,8 @@ import type { Severity } from './types'
 
 export const CATEGORIES: Record<string, string> = {
   phishing: 'Phishing', ransomware: 'Ransomware', malware: 'Malware', data_breach: 'Data breach', financial_fraud: 'Financial fraud',
-  ddos: 'Denial of service', account_compromise: 'Account takeover', other: 'Other',
+  ddos: 'Denial of service', account_compromise: 'Account takeover', suspicious_login: 'Suspicious login', unauthorized_access: 'Unauthorized access',
+  insider_threat: 'Insider threat', suspicious_network: 'Suspicious network activity', other: 'Other',
 }
 export const SEVERITIES: Severity[] = ['critical', 'high', 'medium', 'low']
 export const SEVERITY_COLOR: Record<Severity, string> = { critical: '#ff6474', high: '#ff9f59', medium: '#f0cb55', low: '#7fb0ff' }
@@ -48,4 +49,6 @@ export function localInput(date = new Date()): string {
   return new Date(date.getTime() - date.getTimezoneOffset() * 60_000).toISOString().slice(0, 16)
 }
 /** Makes a harmful address unclickable. */
+/** The same for a whole message: only addresses and links change, full stops stay. */
+export const defangText = (text: string) => text.replace(/\b(?:https?:\/\/)?[\w-]+(?:\.[\w-]+)+/gi, defang)
 export const defang = (value: string) => value.replaceAll('.', '[.]').replace(/^http/i, 'hxxp')

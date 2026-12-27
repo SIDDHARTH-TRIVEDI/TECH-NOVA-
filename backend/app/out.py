@@ -1,7 +1,7 @@
 """Turns records into JSON. Hidden incidents are reduced here to what everyone may know."""
 
 from .access import can_edit
-from .geo import STATES
+from .geo import locate
 from .ledger import get_ledger
 from .models import (
     Alert, CustodyEvent, CustodyTransfer, EmergencyRoom, Evidence, EvidenceVerification, ForensicReport, Incident,
@@ -12,7 +12,8 @@ from .services.incidents import progress
 
 
 def org(o: Organization | None) -> dict | None:
-    return o and {"id": o.id, "name": o.name, "kind": o.kind, "state": o.state, "city": o.city, "is_demo": o.is_demo}
+    return o and {"id": o.id, "name": o.name, "kind": o.kind, "state": o.state, "city": o.city, "is_demo": o.is_demo,
+                  "generated": o.dataset_id is not None}
 
 
 def person(u: User | None) -> dict | None:
@@ -32,14 +33,14 @@ def incident(i: Incident) -> dict:
         "id": i.id, "reference": i.reference, "title": i.title, "category": i.category, "severity": i.severity,
         "status": i.status, "visibility": i.visibility, "state": i.state, "city": i.city, "lat": i.lat, "lng": i.lng,
         "org": org(i.org), "assignee": person(i.assignee), "origin": i.origin, "occurred_at": i.occurred_at,
-        "created_at": i.created_at, "redacted": False,
+        "created_at": i.created_at, "redacted": False, "dataset_id": i.dataset_id,
     }
 
 
 def redacted_incident(i: Incident) -> dict:
     """For the map and graph: category, severity, state and day only. No name, title or link."""
     # Placed around the middle of the state, so the marker does not give away the city.
-    lat, lng = STATES[i.state]
+    lat, lng = locate(i.state)
     lat, lng = lat + (i.number * 7 % 11 - 5) / 12, lng + (i.number * 5 % 11 - 5) / 12
     return {
         "id": None, "reference": "Restricted", "title": "Restricted incident", "category": i.category,

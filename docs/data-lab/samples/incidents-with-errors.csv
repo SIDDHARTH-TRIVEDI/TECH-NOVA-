@@ -1,0 +1,9 @@
+title,description,category,severity,status,detected_at,state,data_label
+Fake refund call,A caller promised a refund and asked for a one-time code. No code was given.,Phishing,Low,Open,2026-11-20,Gujarat,SYNTHETIC
+Unknown program on a kiosk,A kiosk started an unsigned program after an update. It was reinstalled.,Malware,High,Resolved,2026-11-21,Goa,SYNTHETIC
+Fake refund call,A caller promised a refund and asked for a one-time code. No code was given.,Phishing,Low,Open,2026-11-20,Gujarat,SYNTHETIC
+,This row has no title and cannot be imported.,Phishing,Low,Open,2026-11-21,Goa,SYNTHETIC
+No description,,Phishing,Low,Open,2026-11-21,Goa,SYNTHETIC
+Strange date,The date of this row does not exist in any calendar.,Phishing,Low,Open,31-31-2026,Goa,SYNTHETIC
+Strange severity,The severity of this row is not one that people use.,Phishing,purple,Open,2026-11-22,Goa,SYNTHETIC
+Unknown type,The type of attack in this row is not known to the platform.,Weather,Low,Open,2026-11-22,Goa,SYNTHETIC

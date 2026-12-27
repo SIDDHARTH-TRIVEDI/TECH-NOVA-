@@ -163,7 +163,8 @@ def test_custody(session: Session, user: User, run: Run) -> str:
     broken = custody.check(session, item.id, events)
     session.expire(events[2])
     run.check(broken["status"] == "tampered", f"A changed event is noticed: {broken['problem']}")
-    return f"{len(events)} signed events, history {result['status']} on: {get_ledger().label}"
+    state = "confirms them" if result["status"] == "intact" else "is still confirming them"
+    return f"{len(events)} signed events are in order, and the ledger {state}: {get_ledger().label}"
 
 
 def test_response(session: Session, user: User, run: Run) -> str:

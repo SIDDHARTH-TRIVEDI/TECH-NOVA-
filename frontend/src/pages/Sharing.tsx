@@ -40,7 +40,7 @@ function ShareForm({ incident, onClose }: { incident?: IncidentDetail; onClose: 
       <TextArea label="Indicators to include" name="indicators" rows={3} defaultValue={incident?.indicators.map((i) => i.value).join('\n')} hint="One per line. These are shared exactly as written." inputClass="font-mono text-[13px]" />
       <Select label="How far may it travel? (Traffic Light Protocol)" value={tlp} onChange={(e) => setTlp(e.target.value)} options={TLPS} />
       {!limited && <Select label="Recipients" value={scope} onChange={(e) => setScope(e.target.value)} options={{ all: 'All member organizations', selected: 'Chosen organizations' }} />}
-      {(limited || scope === 'selected') && <fieldset><legend className="mb-2 text-[13px] font-medium">Chosen organizations</legend><div className="grid gap-2 sm:grid-cols-2">{orgs?.filter((o) => o.id !== me.org_id).map((o) => <Check key={o.id} label={o.name} hint={ORG_KINDS[o.kind]} checked={chosen.includes(o.id)} onChange={(e) => setChosen(e.target.checked ? [...chosen, o.id] : chosen.filter((c) => c !== o.id))} />)}</div></fieldset>}
+      {(limited || scope === 'selected') && <fieldset><legend className="mb-2 text-[13px] font-medium">Chosen organizations</legend><div className="grid gap-2 sm:grid-cols-2">{orgs?.filter((o) => o.id !== me.org_id && !o.generated).map((o) => <Check key={o.id} label={o.name} hint={ORG_KINDS[o.kind]} checked={chosen.includes(o.id)} onChange={(e) => setChosen(e.target.checked ? [...chosen, o.id] : chosen.filter((c) => c !== o.id))} />)}</div></fieldset>}
       <Check name="hide_source" label="Hide the name of my organization" hint="Recipients see “Source withheld”. The national administrator can still see it." />
     </FormDialog>
   )

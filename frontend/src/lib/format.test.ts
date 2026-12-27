@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { ago, count, defang, fileKind, formatSize, shortHash, words } from './format'
+import { ago, count, defang, defangText, fileKind, formatSize, shortHash, words } from './format'
 
 afterEach(() => void vi.useRealTimers())
 
@@ -14,6 +14,9 @@ describe('format', () => {
   it('makes harmful addresses unclickable', () => {
     expect(defang('https://bad.example/a')).toBe('hxxps://bad[.]example/a')
     expect(defang('203.0.113.45')).toBe('203[.]0[.]113[.]45')
+  })
+  it('keeps sentences readable while it does so', () => {
+    expect(defangText('It is waiting. Go to https://pay.bad.example/a now.')).toBe('It is waiting. Go to hxxps://pay[.]bad[.]example/a now.')
   })
   it('shortens a hash but keeps both ends', () => {
     expect(shortHash('0123456789abcdef0123456789abcdef')).toBe('0123456789…abcdef')

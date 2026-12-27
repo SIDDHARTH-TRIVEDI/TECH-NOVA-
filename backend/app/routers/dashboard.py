@@ -11,8 +11,9 @@ from .. import out
 from ..access import visible_evidence, visible_ids, visible_incidents, visible_intel, visible_investigations, visible_rooms
 from ..db import Db
 from ..deps import CurrentUser, allow
+from ..geo import NOT_STATED
 from ..models import (
-    CATEGORIES, SEVERITIES, CustodyEvent, EmergencyRoom, Evidence, Incident, IncidentEvent, Indicator, IncidentIndicator,
+    CATEGORIES, EXTERNAL_ORIGINS, SEVERITIES, CustodyEvent, EmergencyRoom, Evidence, Incident, IncidentEvent, Indicator, IncidentIndicator,
     Investigation, InvestigationNote, Notification, ResponseTask, RoomUpdate, SharedIntel, now,
 )
 from ..permissions import can
@@ -71,7 +72,7 @@ def overview(session: Db, user: CurrentUser):
 @router.get("/radar", summary="Incidents for the map. Those not shared with you show category, severity and state only")
 def radar(session: Db, user: CurrentUser, state: Search = "", category: Search = "", severity: Search = "",
           days: Annotated[int, Query(ge=0, le=3650)] = 0):
-    query = select(Incident).where(Incident.origin != "test")
+    query = select(Incident).where(Incident.origin.not_in(("test", *EXTERNAL_ORIGINS)), Incident.state != NOT_STATED)
     for column, value in ((Incident.state, state), (Incident.category, category), (Incident.severity, severity)):
         if value:
             query = query.where(column == value)

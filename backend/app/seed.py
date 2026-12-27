@@ -296,9 +296,14 @@ def reset(session: Session, user_id=None) -> dict:
     """Deletes case records and loads the scenario again. Accounts, audit log, settings and ledger stay."""
     files = [*session.scalars(select(Evidence.id)), *session.scalars(select(LabCopy.id))]
     keep = {model.__tablename__ for model in KEEP}
+    generated = select(Organization.id).where(Organization.dataset_id.is_not(None))
     for table in reversed(Base.metadata.sorted_tables):
         if table.name not in keep:
             session.execute(delete(table))
+        elif table is User.__table__:  # organizations made by the Data Lab go together with their dataset
+            session.execute(delete(User).where(User.org_id.in_(generated)))
+        elif table is Organization.__table__:
+            session.execute(delete(Organization).where(Organization.dataset_id.is_not(None)))
     session.commit()
     session.expunge_all()
     for key in files:

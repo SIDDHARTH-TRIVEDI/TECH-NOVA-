@@ -33,7 +33,7 @@ function Sidebar({ small, onNavigate }: { small?: boolean; onNavigate?: () => vo
             )}
             {open && group.items.map(({ to, label, icon: Icon }) => {
               const link = (
-                <NavLink key={to} to={to} end={to === '/app'} onClick={onNavigate} aria-label={small ? label : undefined}
+                <NavLink key={to} to={to} end={to === '/app' || to === '/app/data-lab'} onClick={onNavigate} aria-label={small ? label : undefined}
                   className={({ isActive }) => cn('relative flex h-9 items-center gap-3 rounded-lg px-3 text-[13.5px] transition-colors', small && 'justify-center px-0',
                     isActive ? 'bg-signal/10 font-medium text-ink [&>svg]:text-signal' : 'text-muted hover:bg-raised hover:text-ink')}>
                   <Icon size={17} strokeWidth={1.8} aria-hidden /> {!small && <span className="truncate">{label}</span>}

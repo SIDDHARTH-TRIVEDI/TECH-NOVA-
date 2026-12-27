@@ -1,9 +1,9 @@
 export type Severity = 'low' | 'medium' | 'high' | 'critical'
 export type Role = 'admin' | 'police' | 'forensic' | 'org_officer' | 'legal' | 'analyst'
-export type Origin = 'demo' | 'live' | 'simulation' | 'test'
+export type Origin = 'demo' | 'live' | 'simulation' | 'test' | 'synthetic' | 'public' | 'feed'
 export type Phase = 'containment' | 'evidence' | 'notification' | 'investigation' | 'recovery' | 'closure'
 
-export interface Org { id: string; name: string; kind: string; state: string; city: string; is_demo: boolean; active?: boolean; users?: number; incidents?: number; contact_email?: string }
+export interface Org { id: string; name: string; kind: string; state: string; city: string; is_demo: boolean; generated?: boolean; active?: boolean; users?: number; incidents?: number; contact_email?: string }
 export interface Person { id: string; name: string; title: string; role: Role; role_label: string; org: string; org_id: string; is_demo: boolean; can_lead?: boolean }
 export interface Me extends Person { email: string; organization: Org; permissions: string[]; onboarded: boolean; must_change_password: boolean; public_key: string }
 export interface Account extends Person { email: string; active: boolean; created_at: string; must_change_password: boolean }
@@ -21,6 +21,7 @@ export interface TimelineItem { id: number | string; kind: string; text: string;
 export interface IncidentDetail extends Incident {
   id: string; description: string; reporter: Person; campaign: { id: string; name: string; description: string } | null
   indicators: Indicator[]; events: TimelineItem[]; can_edit: boolean; related: { incident: Incident; strength: number; reasons: Reason[] }[]
+  risk: { score: number; parts: { label: string; points: number }[] }; dataset_id: string | null
   plan: { assessment: string; teams: string[]; engine: string; uses_ai: boolean; created_at: string } | null
   tasks: Task[]; progress: Progress; investigations: { id: string; reference: string; title: string; status: string }[]
   rooms: { id: string; reference: string; name: string; status: string }[]

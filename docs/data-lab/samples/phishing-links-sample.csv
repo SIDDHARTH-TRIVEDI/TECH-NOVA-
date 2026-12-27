@@ -1,0 +1,23 @@
+phish_id,url,submission_time,verified,target,data_label
+9000000,http://refund-986.test/form,2026-11-17T08:00:00+00:00,yes,Other,SYNTHETIC
+9000001,http://claim-289.test/pay,2026-11-20T08:00:00+00:00,yes,Example Bank,SYNTHETIC
+9000002,http://verify-557.test/login,2026-11-03T08:00:00+00:00,yes,Other,SYNTHETIC
+9000003,http://verify-709.test/form,2026-11-21T08:00:00+00:00,yes,Other,SYNTHETIC
+9000004,http://claim-738.example/pay,2026-11-03T08:00:00+00:00,yes,Example Bank,SYNTHETIC
+9000005,http://verify-294.example/pay,2026-11-01T08:00:00+00:00,yes,Example Post,SYNTHETIC
+9000006,http://parcel-551.example/pay,2026-11-08T08:00:00+00:00,yes,Other,SYNTHETIC
+9000007,http://parcel-611.example/pay,2026-11-03T08:00:00+00:00,yes,Example Post,SYNTHETIC
+9000008,http://parcel-516.example/pay,2026-11-09T08:00:00+00:00,yes,Example Post,SYNTHETIC
+9000009,http://claim-625.test/login,2026-11-03T08:00:00+00:00,yes,Other,SYNTHETIC
+9000010,http://verify-510.example/form,2026-11-13T08:00:00+00:00,yes,Example Bank,SYNTHETIC
+9000011,http://verify-967.example/login,2026-11-07T08:00:00+00:00,yes,Example Bank,SYNTHETIC
+9000012,http://refund-484.test/form,2026-11-03T08:00:00+00:00,yes,Other,SYNTHETIC
+9000013,http://claim-897.test/form,2026-11-03T08:00:00+00:00,yes,Example Post,SYNTHETIC
+9000014,http://parcel-115.test/login,2026-11-05T08:00:00+00:00,yes,Example Bank,SYNTHETIC
+9000015,http://verify-111.example/form,2026-11-26T08:00:00+00:00,yes,Example Post,SYNTHETIC
+9000016,http://claim-798.example/form,2026-11-17T08:00:00+00:00,yes,Example Bank,SYNTHETIC
+9000017,http://claim-529.test/login,2026-11-13T08:00:00+00:00,yes,Example Post,SYNTHETIC
+9000018,http://claim-100.test/pay,2026-11-10T08:00:00+00:00,yes,Example Bank,SYNTHETIC
+9000019,http://claim-291.test/pay,2026-11-21T08:00:00+00:00,yes,Other,SYNTHETIC
+9000000,http://refund-986.test/form,2026-11-17T08:00:00+00:00,yes,Other,SYNTHETIC
+9000100,not a link,2026-11-02T08:00:00+00:00,yes,Other,SYNTHETIC

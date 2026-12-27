@@ -42,6 +42,10 @@ class Settings(BaseSettings):
     ollama_model: str = "qwen3:4b"
     ai_timeout_seconds: int = 90
 
+    # Optional keys for live threat feeds in the Data Lab. Everything works without them.
+    urlhaus_auth_key: str = ""
+    phishtank_app_key: str = ""
+
     login_attempts: int = 8
     writes_per_minute: int = 120
 

@@ -17,6 +17,7 @@ Without Docker, SQLite replaces PostgreSQL and a signed development ledger repla
 | Website | React, TypeScript, Vite, Tailwind CSS, Radix (shadcn/ui style), Framer Motion, Recharts, React Flow, Leaflet | `frontend/` |
 | API | FastAPI, SQLAlchemy, Alembic, Argon2id, JWT, `cryptography` | `backend/app/` |
 | Blockchain | Solidity contract on a permissioned Besu network (QBFT) | `contracts/`, `infra/besu/` |
+| Block explorer (optional) | Blockscout 9.0.2 (GPL v3), read-only and without internet access | `infra/explorer/` |
 
 ## Backend
 
@@ -27,6 +28,7 @@ Without Docker, SQLite replaces PostgreSQL and a signed development ledger repla
 | `routers/` | HTTP endpoints: validate input, check permission, call a service |
 | `services/` | Correlation, early warning, custody, evidence, playbooks, digital twin, PDF reports, vulnerability feed, demo tests |
 | `ai/` | Indicator extraction, the rule engine, and optional AI models |
+| `datalab/` | SENTINEL DATA LAB: generator, scenarios, importer, live sources, data quality and the automated tests |
 | `ledger/` | One interface with two versions: `dev` and `besu` |
 | `crypto.py` | File encryption, hashing, and signing keys |
 | `out.py` | The shape of every JSON answer, including what is hidden from whom |
@@ -37,7 +39,7 @@ The menu hides what a role cannot use, but that is only for convenience. The API
 
 ## Data model
 
-The schema has 36 tables, created by the Alembic migrations in `backend/migrations/`. They run when the API starts.
+The schema has 40 tables, created by the Alembic migrations in `backend/migrations/`. They run when the API starts.
 
 - **People:** roles, organizations, users
 - **Incidents:** incidents, incident events, indicators, incident indicators, relationships, campaigns
@@ -46,8 +48,9 @@ The schema has 36 tables, created by the Alembic migrations in `backend/migratio
 - **Evidence:** evidence, verifications, custody events, custody transfers, lab copies, development ledger blocks
 - **Investigations:** investigations, members, linked incidents, notes, forensic reports
 - **System:** notifications, audit logs, twin runs, demo test runs, settings
+- **Data Lab:** datasets, dataset indicators, imported rows, automated test runs. Organizations, incidents, investigations and evidence made by the Data Lab name their dataset, so exactly those can be removed
 
-Every incident has an origin: `demo`, `live`, `simulation` or `test`. The interface labels everything that is not `live`.
+Every incident has an origin: `demo`, `live`, `simulation`, `test`, `synthetic`, `public` or `feed`. The last three come from the Data Lab. The interface labels everything that is not `live`.
 
 ## Main flows
 
@@ -67,6 +70,14 @@ Every incident has an origin: `demo`, `live`, `simulation` or `test`. The interf
 1. The rule engine always runs. It returns findings, each with the text that caused it.
 2. If an AI model is configured, it adds an opinion that is checked against a fixed format. It cannot lower the score or add indicators. When the rules find little in a message, link, address or hash, it cannot raise the score above medium (40), and the page says that the two disagree.
 3. The result names the engine that produced it. Links are read as text and never opened.
+
+### A dataset
+1. The generator turns the options and a seed into a plan. The same input gives the same plan, and nothing is stored yet.
+2. The plan is carried out by the services that people use: reports, correlation, response plans, cases, evidence and custody. If a step fails, everything already made is removed.
+3. The data quality rules check the stored records, and the result stays with the dataset.
+4. An import works the same way, starting from the valid rows of a file. Columns that were not chosen are kept and never used as indicators.
+
+The guides are in [data-lab/](data-lab/DATA_GENERATOR_GUIDE.md).
 
 ## Design decisions
 

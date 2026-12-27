@@ -14,7 +14,6 @@ import httpx
 from pydantic import BaseModel, Field, ValidationError
 
 from ..config import settings
-from ..models import CATEGORIES
 from . import engine
 from . import indicators as ioc
 
@@ -39,7 +38,7 @@ Answer with one JSON object matching this schema, and nothing else:
 
 
 class Opinion(BaseModel):
-    category: Literal[CATEGORIES]
+    category: Literal[tuple(engine.ACTIONS)]
     risk_score: int = Field(ge=0, le=100)
     confidence: Literal["low", "medium", "high"]
     summary: str = Field(min_length=1, max_length=1500)

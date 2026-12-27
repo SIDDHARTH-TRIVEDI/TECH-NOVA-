@@ -24,6 +24,8 @@ The records may help a legal process, but this prototype has not been assessed f
 | Shared intelligence | Phone numbers, email addresses and ID numbers are removed first. Access can be ended and every opening is recorded. |
 | Untrusted text | Links are never opened. AI answers are validated and cannot change the evidence behind a score. |
 | Vulnerability feed | One fixed HTTPS address. Every entry is checked before it is stored, and a failed download keeps the last good list. |
+| Data Lab | Only in demo mode, with its own permissions. One job at a time, limited sizes, and only CSV and JSON are read. A reset deletes only the chosen datasets and stops when somebody added their own evidence. |
+| Live sources | Fixed HTTPS addresses. Keys stay in `.env` and never appear in answers or logs. Links are stored as text. |
 | Browser | A strict Content Security Policy, with no scripts from other sites |
 
 The digital twin only calculates a timeline. It contains no malware, exploits or network scanning.

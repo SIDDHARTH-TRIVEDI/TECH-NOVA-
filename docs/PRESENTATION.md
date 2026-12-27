@@ -2,6 +2,8 @@
 
 A six-minute demo that follows one fictional phishing campaign from the first report to protected evidence.
 
+The quickest way is **Data Lab > Judge Mode**, which leads through one case step by step: see the [judge demonstration guide](data-lab/JUDGE_DEMO_GUIDE.md). The story below uses the normal pages and several roles.
+
 ## Before you start
 
 - Switch to demo mode, as described under **Live and demo** in the [README](../README.md). Live mode has no scenario to show.

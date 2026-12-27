@@ -1,5 +1,5 @@
 // Product-specific pieces: brand, badges, hash fingerprints and timelines.
-import { AlertOctagon, AlertTriangle, Banknote, Bug, Check, ChevronsUp, CircleDot, Copy, Database, Fish, FlaskConical, KeyRound, Lock, ShieldAlert, ShieldCheck, ShieldQuestion, Waves, type LucideIcon } from 'lucide-react'
+import { Activity, AlertOctagon, AlertTriangle, Banknote, Bug, Check, ChevronsUp, CircleDot, Copy, Database, DoorOpen, Fish, FlaskConical, KeyRound, Lock, LogIn, ShieldAlert, ShieldCheck, ShieldQuestion, UserX, Waves, type LucideIcon } from 'lucide-react'
 import { createContext, useCallback, useContext, useMemo, useRef, useState, type ReactNode } from 'react'
 import { ago, CATEGORIES, formatTime, STATUSES, words } from '../lib/format'
 import type { LedgerInfo, Origin, Severity, TimelineItem } from '../lib/types'
@@ -41,6 +41,9 @@ const ORIGINS: Record<Origin, [string, Tone, string] | null> = {
   demo: ['DEMO DATA', 'medium', 'Fictional record from the demonstration scenario. It never happened.'],
   simulation: ['SIMULATION', 'cyan', 'Created by the attack digital twin. No real system was involved.'],
   test: ['TEST', 'neutral', 'Created by the testing centre.'],
+  synthetic: ['SYNTHETIC', 'medium', 'Made by the Data Lab for practice. It never happened.'],
+  public: ['PUBLIC DATASET', 'low', 'A record from a published research dataset. It does not describe an attack on anyone here.'],
+  feed: ['LIVE FEED', 'cyan', 'Downloaded from a public threat feed at the time shown in its dataset. Not checked by this platform.'],
   live: null,
 }
 export function OriginBadge({ value }: { value: Origin }) {
@@ -55,7 +58,7 @@ export function TlpBadge({ value }: { value: string }) {
   return <Tip text={`Traffic Light Protocol. ${TLP[value]?.[1]}`}><Badge tone={TLP[value]?.[0]} tabIndex={0} className="font-mono">TLP:{value.toUpperCase()}</Badge></Tip>
 }
 export const CATEGORY_ICONS: Record<string, LucideIcon> = {
-  phishing: Fish, ransomware: Lock, malware: Bug, data_breach: Database, financial_fraud: Banknote, ddos: Waves, account_compromise: KeyRound, other: CircleDot,
+  phishing: Fish, ransomware: Lock, malware: Bug, data_breach: Database, financial_fraud: Banknote, ddos: Waves, account_compromise: KeyRound, suspicious_login: LogIn, unauthorized_access: DoorOpen, insider_threat: UserX, suspicious_network: Activity, other: CircleDot,
 }
 export function Category({ value }: { value: string }) {
   const Icon = CATEGORY_ICONS[value] ?? CircleDot

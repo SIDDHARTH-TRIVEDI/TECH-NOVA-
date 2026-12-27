@@ -34,7 +34,7 @@ function RoomForm({ incidentId, onClose }: { incidentId: string; onClose: () => 
       <TextArea label="Objective" name="objective" rows={2} placeholder="Restore patient systems safely and stop the attack from spreading" />
       <fieldset className="grid gap-2"><legend className="mb-1.5 text-[13px] font-medium">Organizations and their responsibility</legend>
         <p className="text-[13px] text-faint">Your organization and the affected one are always included.</p>
-        {orgs.filter((o) => o.id !== me.org_id && o.id !== affected).map((o) => (
+        {orgs.filter((o) => o.id !== me.org_id && o.id !== affected && !o.generated).map((o) => (
           <div key={o.id} className="grid gap-2 sm:grid-cols-2"><Check label={o.name} hint={ORG_KINDS[o.kind]} checked={o.id in members} onChange={(e) => setMembers((old) => { const next = { ...old }; if (e.target.checked) next[o.id] = ''; else delete next[o.id]; return next })} />
             {o.id in members && <input aria-label={`Responsibility of ${o.name}`} maxLength={300} placeholder="What should they do?" className="field" value={members[o.id]} onChange={(e) => setMembers({ ...members, [o.id]: e.target.value })} />}</div>))}
       </fieldset>

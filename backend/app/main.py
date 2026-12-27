@@ -11,7 +11,7 @@ from .audit import client_ip
 from .config import settings
 from .db import read_session, upgrade_database, write_session
 from .ledger import LedgerUnavailable, get_ledger
-from .routers import admin, auth, dashboard, demo, evidence, feed, incidents, intel, investigations, rooms
+from .routers import admin, auth, dashboard, datalab, demo, evidence, feed, incidents, intel, investigations, rooms
 from .seed import prepare
 from .services.custody import recorder
 from .services.feed import updater
@@ -48,7 +48,8 @@ app = FastAPI(
 )
 for router in (
     auth.router, dashboard.router, incidents.router, incidents.tasks_router, intel.router, evidence.router, evidence.custody_router,
-    evidence.lab_router, investigations.router, rooms.router, feed.router, demo.twin_router, demo.router, admin.router,
+    evidence.lab_router, investigations.router, rooms.router, feed.router, demo.twin_router, demo.router,
+    datalab.router, admin.router,
 ):
     app.include_router(router, dependencies=[Depends(auth.swagger_login)])
 

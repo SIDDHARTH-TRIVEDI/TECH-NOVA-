@@ -61,9 +61,13 @@ def one_of(column: str, *values: str) -> CheckConstraint:
 
 
 # demo: seeded   live: entered by a user   simulation: from the digital twin   test: from the testing centre
-ORIGINS = ("demo", "live", "simulation", "test")
+# From the Data Lab:   synthetic: generated   public: a public research dataset   feed: downloaded from a live source
+ORIGINS = ("demo", "live", "simulation", "test", "synthetic", "public", "feed")
+# Research and feed records describe no place in India and no current attack here, so maps and warnings leave them out.
+EXTERNAL_ORIGINS = ("public", "feed")
 CATEGORIES = (
-    "phishing", "ransomware", "malware", "data_breach", "financial_fraud", "ddos", "account_compromise", "other",
+    "phishing", "ransomware", "malware", "data_breach", "financial_fraud", "ddos", "account_compromise",
+    "suspicious_login", "unauthorized_access", "insider_threat", "suspicious_network", "other",
 )
 SEVERITIES = ("low", "medium", "high", "critical")
 
@@ -76,6 +80,37 @@ class Role(Base):
     permissions: Mapped[list]
 
 
+class Dataset(Base):
+    """One batch of Data Lab records. Everything it created points back to it, so it can be removed on its own."""
+
+    __tablename__ = "datasets"
+    __table_args__ = (
+        one_of("kind", "generated", "scenario", "evidence", "import", "feed"),
+        one_of("label", "SYNTHETIC", "PUBLIC_DATASET", "LIVE_FEED"),
+        one_of("status", "building", "ready"),
+    )
+    id: Id = pk()
+    number: Mapped[int] = mapped_column(unique=True)
+    name: Mapped[str] = mapped_column(String(200))
+    kind: Mapped[str] = mapped_column(String(20))
+    label: Mapped[str] = mapped_column(String(20))
+    status: Mapped[str] = mapped_column(String(20), default="building")
+    scenario: Mapped[str | None] = mapped_column(String(30))
+    seed: Mapped[int | None]
+    options: Mapped[dict] = mapped_column(default=dict)  # what was asked for, enough to generate it again
+    source: Mapped[dict | None]  # name, url, licence, retrieved_at
+    report: Mapped[dict | None]  # the import report
+    quality: Mapped[dict | None]  # the latest data quality check
+    # Copied, not linked: users belong to organizations and organizations can belong to a dataset.
+    created_by_id: Mapped[uuid.UUID]
+    created_by: Mapped[str] = mapped_column(String(100))
+    created_at: Mapped[datetime] = mapped_column(default=now)
+
+    @property
+    def reference(self) -> str:
+        return f"DS-{self.number:04d}"
+
+
 class Organization(Base):
     __tablename__ = "organizations"
     id: Id = pk()
@@ -86,6 +121,8 @@ class Organization(Base):
     contact_email: Mapped[str] = mapped_column(String(160), default="")
     active: Mapped[bool] = mapped_column(default=True)
     is_demo: Mapped[bool] = mapped_column(default=False)
+    profile: Mapped[dict | None]  # only for generated organizations: department, contact role, risk profile
+    dataset_id: Mapped[uuid.UUID | None] = fk("datasets.id")
     created_at: Mapped[datetime] = mapped_column(default=now)
 
 
@@ -147,6 +184,7 @@ class Incident(Base):
     assignee: Mapped[User | None] = relationship(foreign_keys=assignee_id, lazy="joined")
     campaign_id: Mapped[uuid.UUID | None] = fk("campaigns.id")
     campaign: Mapped[Campaign | None] = relationship(lazy="joined")
+    dataset_id: Mapped[uuid.UUID | None] = fk("datasets.id")
     origin: Mapped[str] = mapped_column(String(20), default="live", index=True)
     occurred_at: Mapped[datetime] = mapped_column(index=True)
     created_at: Mapped[datetime] = mapped_column(default=now, index=True)
@@ -277,6 +315,7 @@ class Investigation(Base):
     conclusion: Mapped[str] = mapped_column(default="")
     lead_id: Id = fk("users.id")
     lead: Mapped[User] = relationship(lazy="joined")
+    dataset_id: Mapped[uuid.UUID | None] = fk("datasets.id")
     origin: Mapped[str] = mapped_column(String(20), default="live")
     created_at: Mapped[datetime] = mapped_column(default=now)
     closed_at: Mapped[datetime | None]
@@ -344,6 +383,7 @@ class Evidence(Base):
     ledger_mode: Mapped[str | None] = mapped_column(String(10))
     ledger_tx: Mapped[str | None] = mapped_column(String(66))
     ledger_block: Mapped[int | None] = mapped_column(BigInteger)
+    dataset_id: Mapped[uuid.UUID | None] = fk("datasets.id")
     origin: Mapped[str] = mapped_column(String(20), default="live")
     created_at: Mapped[datetime] = mapped_column(default=now)
 
@@ -604,6 +644,58 @@ class DemoRun(Base):
     user_id: Id = fk("users.id")
     user: Mapped[User] = relationship(lazy="joined")
     created_at: Mapped[datetime] = mapped_column(default=now)
+
+
+class DatasetIndicator(Base):
+    """What a dataset says about an indicator in one incident. The indicator itself is shared by the platform."""
+
+    __tablename__ = "dataset_indicators"
+    __table_args__ = (UniqueConstraint("dataset_id", "incident_id", "indicator_id"),)
+    id: Id = pk()
+    dataset_id: Id = fk("datasets.id", cascade=True)
+    incident_id: Id = fk("incidents.id", cascade=True)
+    incident: Mapped[Incident] = relationship()
+    indicator_id: Id = fk("indicators.id", cascade=True)
+    indicator: Mapped[Indicator] = relationship(lazy="joined")
+    category: Mapped[str] = mapped_column(String(30))
+    severity: Mapped[str] = mapped_column(String(20))
+    confidence: Mapped[int]  # 0 to 100
+    source: Mapped[str] = mapped_column(String(200))
+    explanation: Mapped[str]
+    first_seen: Mapped[datetime]
+    last_seen: Mapped[datetime]
+
+
+class DatasetRecord(Base):
+    """One row of an imported file, exactly as it was read."""
+
+    __tablename__ = "dataset_records"
+    id: Id = pk()
+    dataset_id: Id = fk("datasets.id", cascade=True)
+    row: Mapped[int]
+    data: Mapped[dict]
+    mapped: Mapped[dict]
+    incident_id: Mapped[uuid.UUID | None] = fk("incidents.id")
+
+
+class TestRun(Base):
+    """A run of the Data Lab testing centre. Results are added one by one as the tests finish."""
+
+    __test__ = False  # not a pytest class
+    __tablename__ = "test_runs"
+    id: Id = pk()
+    number: Mapped[int] = mapped_column(unique=True)
+    planned: Mapped[list]
+    results: Mapped[list]
+    environment: Mapped[dict]
+    user_id: Id = fk("users.id")
+    user: Mapped[User] = relationship(lazy="joined")
+    created_at: Mapped[datetime] = mapped_column(default=now)
+    finished_at: Mapped[datetime | None]
+
+    @property
+    def reference(self) -> str:
+        return f"RUN-{self.number:04d}"
 
 
 class KnownVulnerability(Base):

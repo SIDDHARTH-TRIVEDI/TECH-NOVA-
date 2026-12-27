@@ -129,6 +129,68 @@ PLAYBOOKS = {
             ("Check other accounts for the same sign-in source", ""),
         ],
     },
+    "suspicious_login": {
+        "teams": ["Identity administration", "Security operations", "Account owner"],
+        "containment": [
+            ("Ask the account owner whether the sign-in was theirs", "Use a phone number or room you already know."),
+            ("End the unknown sessions and reset the password", ""),
+            ("Require a second factor for this account", ""),
+        ],
+        "evidence": [
+            ("Export the sign-in log with source addresses and times", ""),
+            ("Record the device and browser of each session", ""),
+        ],
+        "investigation": [
+            ("Look for the same source address on other accounts", ""),
+            ("Check what the session opened or changed", ""),
+        ],
+    },
+    "unauthorized_access": {
+        "teams": ["Security operations", "System owner", "Legal"],
+        "containment": [
+            ("Remove the access that was used", "Disable the account, key or rule. Keep a note of what it was."),
+            ("Close the exposed service or path", ""),
+        ],
+        "evidence": [
+            ("Preserve access and system logs", "Do this before they rotate."),
+            ("Save the configuration as it was found", ""),
+        ],
+        "investigation": [
+            ("Work out what was read, changed or copied", ""),
+            ("Find out how the access was granted", ""),
+        ],
+    },
+    "insider_threat": {
+        "teams": ["Security operations", "Human resources", "Legal", "Management"],
+        "containment": [
+            ("Limit the account to what the work needs", "Agree on this with HR and legal first."),
+            ("Pause bulk export and removable storage for the account", ""),
+        ],
+        "evidence": [
+            ("Preserve access, export and device logs", "Restrict who can read them."),
+            ("Record who approved the original access", ""),
+        ],
+        "investigation": [
+            ("Compare the activity with the person's normal work", "Unusual activity is not proof of intent."),
+            ("Check whether someone else used the account", ""),
+            ("Give the person a fair chance to explain", "Through HR, following the organization's rules."),
+        ],
+    },
+    "suspicious_network": {
+        "teams": ["Network operations", "Security operations"],
+        "containment": [
+            ("Block the unusual destination or port", "At the firewall, after checking no service depends on it."),
+            ("Isolate the machine that sent the traffic", ""),
+        ],
+        "evidence": [
+            ("Save network flow and DNS logs", ""),
+            ("Capture memory from the machine that sent the traffic", ""),
+        ],
+        "investigation": [
+            ("Find the program that opened the connections", ""),
+            ("Search for the same destination in other logs", ""),
+        ],
+    },
     "other": {
         "teams": ["Security operations", "IT operations"],
         "containment": [

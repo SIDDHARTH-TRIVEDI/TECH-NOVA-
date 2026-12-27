@@ -22,7 +22,7 @@ from ..models import (
     ResponseTask, RoomMember, User, now,
 )
 from ..permissions import can
-from ..services import correlation, playbooks
+from ..services import correlation, playbooks, risk
 from ..services import incidents as service
 from ..services.system import get_settings, notify
 
@@ -149,6 +149,7 @@ def read_incident(incident_id: uuid.UUID, session: Db, user: CurrentUser):
          "strength": link.strength, "reasons": link.reasons}
         for other, link in correlation.related(session, incident.id)
     ]
+    result["risk"] = risk.score(incident.severity, incident.status, len(incident.indicators), len(result["related"]))
     plan = session.scalar(select(ResponsePlan).where(ResponsePlan.incident_id == incident.id))
     result["plan"] = plan and {"assessment": plan.assessment, "teams": plan.teams, "engine": plan.engine,
                                "uses_ai": plan.uses_ai, "created_at": plan.created_at}

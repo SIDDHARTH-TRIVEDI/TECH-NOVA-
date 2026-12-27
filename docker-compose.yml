@@ -68,6 +68,8 @@ services:
       COOKIE_SECURE: ${COOKIE_SECURE:-false}
       AI_PROVIDER: ${AI_PROVIDER:-local}
       GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      URLHAUS_AUTH_KEY: ${URLHAUS_AUTH_KEY:-}
+      PHISHTANK_APP_KEY: ${PHISHTANK_APP_KEY:-}
       GEMINI_MODEL: ${GEMINI_MODEL:-gemini-3.8-flash}
       OLLAMA_URL: ${OLLAMA_URL:-http://host.docker.internal:11434}
       OLLAMA_MODEL: ${OLLAMA_MODEL:-qwen3:4b}
@@ -94,8 +96,113 @@ services:
     depends_on: [web]
     command: ["tunnel", "--no-autoupdate", "--url", "http://web:8081"]
 
+  # Optional: Blockscout, an independent block explorer for the Besu network. It only reads the blockchain and has its
+  # own database. Starts only with: docker compose --profile explorer up -d --wait explorer
+  # Both Blockscout versions are the newest official images under GPL v3. Later ones have a different licence.
+  # The database can only be reached from the closed "explorer" network, so its password is not a secret.
+  explorer-db:
+    image: postgres:17.12
+    profiles: [explorer]
+    environment: { POSTGRES_USER: blockscout, POSTGRES_DB: blockscout, POSTGRES_PASSWORD: blockscout }
+    networks: [explorer]
+    volumes: ["explorer-data:/var/lib/postgresql/data"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U blockscout -d blockscout"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+    restart: unless-stopped
+
+  explorer-api:
+    build: { context: ./infra/explorer, target: indexer }
+    profiles: [explorer]
+    depends_on:
+      explorer-db: { condition: service_healthy }
+      besu: { condition: service_healthy }
+    command:
+      - sh
+      - -c
+      - |
+        export SECRET_KEY_BASE="$$(head -c 64 /dev/urandom | base64 | tr -d '\n')"
+        bin/blockscout eval "Elixir.Explorer.ReleaseTasks.create_and_migrate()" && exec bin/blockscout start
+    environment:
+      DATABASE_URL: postgresql://blockscout:blockscout@explorer-db:5432/blockscout
+      ECTO_USE_SSL: "false"
+      POOL_SIZE: 20
+      POOL_SIZE_API: 10
+      PORT: 4000
+      CHAIN_ID: 1337
+      ETHEREUM_JSONRPC_VARIANT: besu
+      ETHEREUM_JSONRPC_TRANSPORT: http
+      # Read-only questions, through infra/explorer/rpc.js. Both addresses must be named.
+      ETHEREUM_JSONRPC_HTTP_URL: http://explorer:8545
+      ETHEREUM_JSONRPC_TRACE_URL: http://explorer:8545
+      # This network has no trace interface.
+      INDEXER_DISABLE_INTERNAL_TRANSACTIONS_FETCHER: "true"
+      INDEXER_DISABLE_PENDING_TRANSACTIONS_FETCHER: "true"
+      INDEXER_DISABLE_BLOCK_REWARD_FETCHER: "true"
+      DISABLE_MARKET: "true"
+      DISABLE_FILE_LOGGING: "true"
+      ACCOUNT_ENABLED: "false"
+      ADMIN_PANEL_ENABLED: "false"
+      # Contracts are checked in this container and not sent to an outside service.
+      MICROSERVICE_SC_VERIFIER_ENABLED: "false"
+      NFT_MEDIA_HANDLER_ENABLED: "false"
+    networks: [explorer]
+    restart: unless-stopped
+
+  explorer-web:
+    image: ghcr.io/blockscout/frontend:v2.3.5
+    profiles: [explorer]
+    environment:
+      NEXT_PUBLIC_APP_PROTOCOL: http
+      NEXT_PUBLIC_APP_HOST: localhost
+      NEXT_PUBLIC_APP_PORT: ${EXPLORER_PORT:-8083}
+      NEXT_PUBLIC_API_PROTOCOL: http
+      NEXT_PUBLIC_API_HOST: localhost
+      NEXT_PUBLIC_API_PORT: ${EXPLORER_PORT:-8083}
+      NEXT_PUBLIC_API_WEBSOCKET_PROTOCOL: ws
+      NEXT_PUBLIC_NETWORK_NAME: SENTINEL CORE private network
+      NEXT_PUBLIC_NETWORK_SHORT_NAME: SENTINEL CORE
+      NEXT_PUBLIC_NETWORK_ID: 1337
+      NEXT_PUBLIC_NETWORK_CURRENCY_NAME: Test Ether (no value)
+      NEXT_PUBLIC_NETWORK_CURRENCY_SYMBOL: tETH
+      NEXT_PUBLIC_NETWORK_VERIFICATION_TYPE: validation
+      NEXT_PUBLIC_IS_TESTNET: "true"
+      NEXT_PUBLIC_COLOR_THEME_DEFAULT: dark
+      NEXT_PUBLIC_HOMEPAGE_CHARTS: "['daily_txs']"
+      NEXT_PUBLIC_HOMEPAGE_STATS: "['total_blocks','average_block_time','total_txs','wallet_addresses']"
+      NEXT_PUBLIC_GAS_TRACKER_ENABLED: "false"
+      NEXT_PUBLIC_AD_BANNER_PROVIDER: none
+      NEXT_PUBLIC_AD_TEXT_PROVIDER: none
+      NEXT_PUBLIC_WEB3_WALLETS: none
+      NEXT_PUBLIC_API_DOCS_TABS: "[]"
+      NEXT_PUBLIC_HIDE_INDEXING_ALERT_INT_TXS: "true"
+    networks: [explorer]
+    restart: unless-stopped
+
+  explorer:
+    build: { context: ./infra/explorer, target: web }
+    profiles: [explorer]
+    depends_on: [explorer-api, explorer-web]
+    ports: ["127.0.0.1:${EXPLORER_PORT:-8083}:80"]
+    networks: [default, explorer]
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO /dev/null http://127.0.0.1/api/v2/stats && wget -qO /dev/null http://127.0.0.1/"]
+      interval: 5s
+      timeout: 10s
+      retries: 40
+      start_period: 60s
+    restart: unless-stopped
+
+networks:
+  # Without internet access. Only the service "explorer" is also in the default network.
+  explorer:
+    internal: true
+
 volumes:
   postgres-data:
   besu-network:
   besu-data:
   app-data:
+  explorer-data:

@@ -46,6 +46,11 @@ with TestClient(app) as client:
     assert me["role"] == "admin" and me["org"] == "Real Organization"
     assert "demo.run" not in me["permissions"] and "demo.reset" not in me["permissions"] and "user.manage" in me["permissions"]
     assert client.post("/api/demo/reset", json={}).status_code == 403
+    assert not any(p.startswith("datalab.") for p in me["permissions"])
+    for path in ("", "/tests", "/imports", "/connectors"):
+        assert client.get(f"/api/data-lab{path}").status_code == 403
+    for path in ("/datasets", "/scenarios/phishing", "/evidence-samples", "/runs", "/reset"):
+        assert client.post(f"/api/data-lab{path}", json={}).status_code == 403
 
     # Only once.
     other = TestClient(app)

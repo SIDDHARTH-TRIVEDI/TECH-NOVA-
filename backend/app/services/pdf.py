@@ -32,15 +32,15 @@ def _text(value) -> str:
     return escape(cleaned.encode("latin-1", "replace").decode("latin-1")).replace("\n", "<br/>")
 
 
-def build(title: str, subtitle: str, sections: list[tuple[str, object]], demo=False) -> bytes:
-    """A section's content is text, a list of strings (bullets), a dict (facts) or a list of rows (table, header first)."""
+def build(title: str, subtitle: str, sections: list[tuple[str, object]], demo=False, made_at=None) -> bytes:
+    """With made_at the same input always gives the same bytes. A section's content is text, a list of strings (bullets), a dict (facts) or a list of rows (table, header first)."""
     buffer = io.BytesIO()
 
     def footer(canvas, document):
         canvas.saveState()
         canvas.setFont("Helvetica", 7.5)
         canvas.setFillColor(MUTED)
-        canvas.drawString(18 * mm, 10 * mm, f"SENTINEL CORE prototype. Generated {when(now())}. Not an official government document.")
+        canvas.drawString(18 * mm, 10 * mm, f"SENTINEL CORE prototype. Generated {when(made_at or now())}. Not an official government document.")
         canvas.drawRightString(A4[0] - 18 * mm, 10 * mm, f"Page {document.page}")
         if demo:
             canvas.setFont("Helvetica-Bold", 8)
@@ -71,6 +71,6 @@ def build(title: str, subtitle: str, sections: list[tuple[str, object]], demo=Fa
             story.append(Paragraph(_text(content), BODY))
     SimpleDocTemplate(
         buffer, pagesize=A4, leftMargin=18 * mm, rightMargin=18 * mm, topMargin=17 * mm, bottomMargin=18 * mm,
-        title=title, author="SENTINEL CORE",
+        title=title, author="SENTINEL CORE", invariant=int(made_at is not None),
     ).build(story, onFirstPage=footer, onLaterPages=footer)
     return buffer.getvalue()

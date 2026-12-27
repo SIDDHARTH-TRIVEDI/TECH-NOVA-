@@ -51,7 +51,7 @@ export function RoomPage() {
           </div>
         </div>
         <FormDialog open={dialog === 'member'} onClose={() => setDialog(null)} title="Add an organization, or change its responsibility" submit="Save" onSubmit={async (data) => { await change('PUT', `/rooms/${id}/members`, Object.fromEntries(data)); toast('Saved. New members were notified.') }}>
-          <Select label="Organization" name="org_id" options={Object.fromEntries((orgs ?? []).map((o) => [o.id, o.name]))} /><Input label="Responsibility" name="responsibility" maxLength={300} placeholder="Check payment systems for the same indicators" />
+          <Select label="Organization" name="org_id" options={Object.fromEntries((orgs ?? []).filter((o) => !o.generated).map((o) => [o.id, o.name]))} /><Input label="Responsibility" name="responsibility" maxLength={300} placeholder="Check payment systems for the same indicators" />
         </FormDialog>
         <FormDialog open={dialog === 'close'} onClose={() => setDialog(null)} danger title="Close this room?" submit="Close the room" description={`Tasks still open: ${room.progress.total - room.progress.done}. The record stays readable, but nobody can post updates. This cannot be undone.`} onSubmit={async () => { await change('POST', `/rooms/${id}/close`); toast('The room is closed') }} />
       </>

@@ -22,5 +22,9 @@ CITIES = {
 }
 
 
+# Imported research records have no place in India. They are never drawn on the map.
+NOT_STATED = "Not stated"
+
+
 def locate(state: str, city: str = "") -> tuple[float, float]:
-    return CITIES.get(city.strip().lower()) or STATES[state]
+    return CITIES.get(city.strip().lower()) or STATES.get(state, (0.0, 0.0))

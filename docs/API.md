@@ -151,6 +151,40 @@ The API describes itself at <http://localhost:8080/api/docs> (or <http://127.0.0
 | POST | `/api/demo/tests/{key}` | Run one test |
 | POST | `/api/demo/reset` | Delete every case record and load the demo scenario again |
 
+## Data Lab
+
+Only in demo mode, for administrators, police investigators and analysts. Deleting needs an administrator.
+
+| Method | Address | Purpose |
+|---|---|---|
+| GET | `/api/data-lab` | Totals, all counted from stored records |
+| POST | `/api/data-lab/datasets` | Generate a dataset from options and a seed |
+| POST | `/api/data-lab/scenarios/{key}` | Create one of the four complete scenarios |
+| POST | `/api/data-lab/evidence-samples` | Create sample evidence files in a case of their own |
+| GET | `/api/data-lab/datasets/{dataset_id}` | Read |
+| GET | `/api/data-lab/datasets/{dataset_id}/records` | Imported rows as they were read |
+| GET | `/api/data-lab/datasets/{dataset_id}/export` | Download a dataset. Evidence files are listed with their hash, not included |
+| POST | `/api/data-lab/datasets/{dataset_id}/quality` | Check the data quality rules again |
+| POST | `/api/data-lab/datasets/{dataset_id}/analyze` | Analyse the scenario's message with the platform's copilot |
+| GET | `/api/data-lab/datasets/{dataset_id}/custody` | Every evidence file with its history, checked now |
+| POST | `/api/data-lab/datasets/{dataset_id}/tamper` | Change a copy in memory and compare it. The original is only read |
+| GET | `/api/data-lab/imports` | Supported datasets, sample files and limits |
+| POST | `/api/data-lab/imports` | Import the valid rows |
+| GET | `/api/data-lab/imports/samples/{name}` | Sample |
+| POST | `/api/data-lab/imports/preview` | Read a file and suggest a mapping. Nothing is stored |
+| POST | `/api/data-lab/imports/check` | Validate every row with the chosen columns. Nothing is stored |
+| GET | `/api/data-lab/connectors` | List Connectors |
+| POST | `/api/data-lab/connectors/{key}/fetch` | Download the newest entries of a live feed |
+| GET | `/api/data-lab/ai-checks` | List Ai Checks |
+| POST | `/api/data-lab/ai-checks/{key}` | Ask the copilot one prepared question |
+| GET | `/api/data-lab/tests` | All tests and the latest runs |
+| POST | `/api/data-lab/runs` | Start a run. Each test is then executed with /next |
+| POST | `/api/data-lab/runs/{run_id}/next` | Execute the next test of a run |
+| GET | `/api/data-lab/runs/{run_id}` | Read Run |
+| GET | `/api/data-lab/runs/{run_id}/report.csv` | Run Csv |
+| GET | `/api/data-lab/runs/{run_id}/report.pdf` | Run Pdf |
+| POST | `/api/data-lab/reset` | Delete the selected datasets, and nothing else |
+
 ## Administration
 
 | Method | Address | Purpose |

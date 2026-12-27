@@ -2,6 +2,7 @@ import { Bot, ClipboardCheck, Network, Pencil, Plus, Share2, Siren } from 'lucid
 import { useState, type FormEvent } from 'react'
 import { Link, useParams, useSearchParams } from 'react-router-dom'
 import { Category, CopyText, EngineBadge, OriginBadge, SeverityBadge, StatusBadge, Timeline, useToast } from '../components/bits'
+import { Risk } from '../components/datalab'
 import { ProgressLine, RelatedIncident, TaskBoard } from '../components/incidents'
 import { Badge, Button, Card, Empty, ErrorNote, Facts, FormDialog, Input, LinkButton, Loaded, Note, PageHeader, Select, Tabs, TextArea } from '../components/ui'
 import { change, useAction, useApi } from '../lib/api'
@@ -79,7 +80,7 @@ function Details({ incident }: { incident: IncidentDetail }) {
       </div>
       <div className="grid content-start gap-4">
         {manage && <Manage incident={incident} />}
-        <Card title="Record"><Facts className="sm:grid-cols-1" items={[['Reported by', `${incident.reporter.name}, ${incident.reporter.org}`], ['Occurred', formatTime(incident.occurred_at)], ['Recorded', formatTime(incident.created_at!)], ['Place', [incident.city, incident.state].filter(Boolean).join(', ')], ['Visible to', VISIBILITY[incident.visibility!]], ...(incident.assignee && !manage ? [['Responsible', incident.assignee.name] as [string, string]] : [])]} /></Card>
+        <Card title="Record"><Facts className="sm:grid-cols-1" items={[['Risk score', <Risk key="r" value={incident.risk} />], ['Reported by', `${incident.reporter.name}, ${incident.reporter.org}`], ['Occurred', formatTime(incident.occurred_at)], ['Recorded', formatTime(incident.created_at!)], ['Place', [incident.city, incident.state].filter(Boolean).join(', ')], ['Visible to', VISIBILITY[incident.visibility!]], ...(incident.assignee && !manage ? [['Responsible', incident.assignee.name] as [string, string]] : []), ...(incident.dataset_id && me.can('datalab.use') ? [['Dataset', <Link key="d" to={`/app/data-lab/datasets/${incident.dataset_id}`} className="text-cyan hover:underline">Open in the Data Lab</Link>] as [string, React.ReactNode]] : [])]} /></Card>
         {incident.campaign && <Card title="Possible campaign"><p className="text-sm font-medium">{incident.campaign.name}</p><p className="mt-1 text-[13px] leading-relaxed text-muted">{incident.campaign.description}</p></Card>}
         {(incident.investigations.length > 0 || incident.rooms.length > 0) && <Card title="Used in"><ul className="grid gap-2.5 text-sm">{incident.investigations.map((i) => <li key={i.id}><Link to={`/app/investigations/${i.id}`} className="hover:text-signal"><span className="font-mono text-[13px] text-faint">{i.reference}</span> {i.title}</Link></li>)}{incident.rooms.map((r) => <li key={r.id}>{me.can('room.view') ? <Link to={`/app/emergency/${r.id}`} className="hover:text-signal"><span className="font-mono text-[13px] text-faint">{r.reference}</span> {r.name}</Link> : r.name}</li>)}</ul></Card>}
       </div>

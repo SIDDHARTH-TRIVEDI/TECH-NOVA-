@@ -1,0 +1,684 @@
+{
+  "format": "sentinel-dataset",
+  "version": 1,
+  "label": "SYNTHETIC",
+  "notice": "SYNTHETIC DATA - made by SENTINEL DATA LAB for a demonstration. No real event, person or organization.",
+  "dataset": {
+    "reference": "DS-0004",
+    "name": "Sample dataset",
+    "kind": "generated",
+    "scenario": null,
+    "seed": 2027,
+    "options": {
+      "name": "Sample dataset",
+      "seed": 2027,
+      "organizations": 3,
+      "incidents": 10,
+      "evidence_files": 3,
+      "days": 14,
+      "until": "2026-12-20",
+      "categories": {
+        "phishing": 1,
+        "ransomware": 1,
+        "data_breach": 1,
+        "suspicious_login": 1,
+        "malware": 1,
+        "unauthorized_access": 1,
+        "account_compromise": 1,
+        "ddos": 1,
+        "insider_threat": 1,
+        "suspicious_network": 1
+      },
+      "severities": null
+    },
+    "source": null,
+    "created_at": "2026-12-26 10:24:46.439127+00:00"
+  },
+  "organizations": [
+    {
+      "id": "e1548fef-d595-4bdf-9823-7080942ae34a",
+      "name": "Jalvanta Community Hospital (Synthetic 4)",
+      "kind": "hospital",
+      "city": "Lakshmandi",
+      "state": "Punjab",
+      "created_at": "2026-12-26 10:24:46.500727+00:00",
+      "label": "SYNTHETIC",
+      "department": "Clinical IT",
+      "contact_role": "IT Security Officer",
+      "risk_level": "high",
+      "risk_factors": [
+        "Patient records",
+        "Systems that cannot be switched off"
+      ]
+    },
+    {
+      "id": "e411e94c-b70d-4ce1-8f86-ea32a4806eeb",
+      "name": "Korvani Institute of Technology (Synthetic 4)",
+      "kind": "education",
+      "city": "Rudrapet",
+      "state": "Karnataka",
+      "created_at": "2026-12-26 10:24:46.503510+00:00",
+      "label": "SYNTHETIC",
+      "department": "Campus Network Services",
+      "contact_role": "Network Security Officer",
+      "risk_level": "elevated",
+      "risk_factors": [
+        "Open network",
+        "Many personal devices"
+      ]
+    },
+    {
+      "id": "72cef6cd-c48b-4291-8731-33894a510bd5",
+      "name": "Tarindra Cooperative Bank (Synthetic 4)",
+      "kind": "bank",
+      "city": "Suryakhali",
+      "state": "Kerala",
+      "created_at": "2026-12-26 10:24:46.498846+00:00",
+      "label": "SYNTHETIC",
+      "department": "Digital Banking Security",
+      "contact_role": "Chief Information Security Officer",
+      "risk_level": "elevated",
+      "risk_factors": [
+        "Online payments",
+        "Large customer base"
+      ]
+    }
+  ],
+  "incidents": [
+    {
+      "id": "798b26a7-9611-4cfb-8d30-714abf1dfb47",
+      "reference": "INC-0049",
+      "title": "Unusual name lookups at night",
+      "description": "Name lookups for long random names under update-orchid-46.example came from 4 machines between 01:00 and 04:00. This pattern can hide data in lookups. The volume was 86 queries.\n\n[Synthetic record. This never happened.]",
+      "organization": "Korvani Institute of Technology (Synthetic 4)",
+      "category": "suspicious_network",
+      "severity": "medium",
+      "status": "contained",
+      "detected_at": "2026-12-06 21:30:08.191080+00:00",
+      "reported_at": "2026-12-06 22:40:08.191080+00:00",
+      "resolved_at": null,
+      "assigned_to": "Vikram Desai",
+      "indicators": 1,
+      "related": 1,
+      "risk": {
+        "score": 30,
+        "parts": [
+          {
+            "label": "Severity medium",
+            "points": 35
+          },
+          {
+            "label": "1 indicators",
+            "points": 2
+          },
+          {
+            "label": "1 possibly related incidents",
+            "points": 3
+          },
+          {
+            "label": "Status contained",
+            "points": -10
+          }
+        ]
+      },
+      "label": "SYNTHETIC"
+    },
+    {
+      "id": "bc88979b-5bb4-469b-8152-2e4ee7a3d3d3",
+      "reference": "INC-0050",
+      "title": "File server locked, note left behind",
+      "description": "Shared folders became unreadable within 4 minutes and the extension .locked was added. The program behind it has the SHA-256 4aee07e5e426cfc8fbb7fc0ea700189111397d9cea14dffb98118124b47c6559. 81 people cannot work.\n\n[Synthetic record. This never happened.]",
+      "organization": "Tarindra Cooperative Bank (Synthetic 4)",
+      "category": "ransomware",
+      "severity": "high",
+      "status": "open",
+      "detected_at": "2026-12-07 10:43:15.686359+00:00",
+      "reported_at": "2026-12-07 20:27:15.686359+00:00",
+      "resolved_at": null,
+      "assigned_to": null,
+      "indicators": 1,
+      "related": 1,
+      "risk": {
+        "score": 65,
+        "parts": [
+          {
+            "label": "Severity high",
+            "points": 60
+          },
+          {
+            "label": "1 indicators",
+            "points": 2
+          },
+          {
+            "label": "1 possibly related incidents",
+            "points": 3
+          }
+        ]
+      },
+      "label": "SYNTHETIC"
+    },
+    {
+      "id": "6bc926c6-2a77-4a5d-912f-0edea582f5e3",
+      "reference": "INC-0051",
+      "title": "Antivirus alert after opening a tender file",
+      "description": "Protection on WS-575 blocked a file from a tender document. Its SHA-256 is 179f51a114fac91fc69b656093bf7bcb15d6517bec26267f4ad6a4156b4fae8d. The macro tried to start a script host and then contact account-pebble-27.test.\n\n[Synthetic record. This never happened.]",
+      "organization": "Korvani Institute of Technology (Synthetic 4)",
+      "category": "malware",
+      "severity": "high",
+      "status": "open",
+      "detected_at": "2026-12-07 22:47:23.761000+00:00",
+      "reported_at": "2026-12-08 04:07:23.761000+00:00",
+      "resolved_at": null,
+      "assigned_to": null,
+      "indicators": 2,
+      "related": 1,
+      "risk": {
+        "score": 67,
+        "parts": [
+          {
+            "label": "Severity high",
+            "points": 60
+          },
+          {
+            "label": "2 indicators",
+            "points": 4
+          },
+          {
+            "label": "1 possibly related incidents",
+            "points": 3
+          }
+        ]
+      },
+      "label": "SYNTHETIC"
+    },
+    {
+      "id": "b8175dc2-dbe1-4ced-9b61-326e6e92fe3f",
+      "reference": "INC-0052",
+      "title": "Encryption stopped on one workstation",
+      "description": "Endpoint protection stopped a program on WS-535 after it had encrypted 6 folders. It was started by a scheduled task and reported to secure-meadow-97.invalid. The machine was taken off the network.\n\n[Synthetic record. This never happened.]",
+      "organization": "Jalvanta Community Hospital (Synthetic 4)",
+      "category": "ransomware",
+      "severity": "critical",
+      "status": "investigating",
+      "detected_at": "2026-12-09 17:05:11.748159+00:00",
+      "reported_at": "2026-12-09 20:59:11.748159+00:00",
+      "resolved_at": null,
+      "assigned_to": "Priya Menon",
+      "indicators": 1,
+      "related": 1,
+      "risk": {
+        "score": 85,
+        "parts": [
+          {
+            "label": "Severity critical",
+            "points": 80
+          },
+          {
+            "label": "1 indicators",
+            "points": 2
+          },
+          {
+            "label": "1 possibly related incidents",
+            "points": 3
+          }
+        ]
+      },
+      "label": "SYNTHETIC"
+    },
+    {
+      "id": "358b5760-42e5-4ea3-9ff5-89decb339246",
+      "reference": "INC-0053",
+      "title": "Large download before a last working day",
+      "description": "Account sales-59 downloaded 302 files in the week before leaving. The files belong to projects outside the person's work. There may be a good reason, so HR and legal are involved before anyone draws conclusions.\n\n[Synthetic record. This never happened.]",
+      "organization": "Jalvanta Community Hospital (Synthetic 4)",
+      "category": "insider_threat",
+      "severity": "critical",
+      "status": "contained",
+      "detected_at": "2026-12-09 18:54:19.277175+00:00",
+      "reported_at": "2026-12-09 19:55:19.277175+00:00",
+      "resolved_at": null,
+      "assigned_to": "Vikram Desai",
+      "indicators": 0,
+      "related": 1,
+      "risk": {
+        "score": 73,
+        "parts": [
+          {
+            "label": "Severity critical",
+            "points": 80
+          },
+          {
+            "label": "1 possibly related incidents",
+            "points": 3
+          },
+          {
+            "label": "Status contained",
+            "points": -10
+          }
+        ]
+      },
+      "label": "SYNTHETIC"
+    },
+    {
+      "id": "afd4c296-3e05-41b9-9c3b-2eaace83f156",
+      "reference": "INC-0054",
+      "title": "Many failed sign-ins, then one success",
+      "description": "The identity system counted 339 failed attempts on 4 accounts from 203.0.113.7. One attempt on planning-94 worked. The session was ended after 4 minutes.\n\n[Synthetic record. This never happened.]",
+      "organization": "Tarindra Cooperative Bank (Synthetic 4)",
+      "category": "suspicious_login",
+      "severity": "low",
+      "status": "open",
+      "detected_at": "2026-12-10 17:23:10.968615+00:00",
+      "reported_at": "2026-12-10 22:52:10.968615+00:00",
+      "resolved_at": null,
+      "assigned_to": null,
+      "indicators": 1,
+      "related": 1,
+      "risk": {
+        "score": 20,
+        "parts": [
+          {
+            "label": "Severity low",
+            "points": 15
+          },
+          {
+            "label": "1 indicators",
+            "points": 2
+          },
+          {
+            "label": "1 possibly related incidents",
+            "points": 3
+          }
+        ]
+      },
+      "label": "SYNTHETIC"
+    },
+    {
+      "id": "6163ea24-eb2a-4600-9937-f9c66b52a212",
+      "reference": "INC-0055",
+      "title": "Export of 250 records from a reporting tool",
+      "description": "A reporting account exported 250 records outside working hours. The session came from 192.0.2.65. The records hold names and contact details. Whether a copy left the organization is still being checked.\n\n[Synthetic record. This never happened.]",
+      "organization": "Jalvanta Community Hospital (Synthetic 4)",
+      "category": "data_breach",
+      "severity": "critical",
+      "status": "contained",
+      "detected_at": "2026-12-14 08:10:40.887866+00:00",
+      "reported_at": "2026-12-14 18:04:40.887866+00:00",
+      "resolved_at": null,
+      "assigned_to": "Vikram Desai",
+      "indicators": 1,
+      "related": 1,
+      "risk": {
+        "score": 75,
+        "parts": [
+          {
+            "label": "Severity critical",
+            "points": 80
+          },
+          {
+            "label": "1 indicators",
+            "points": 2
+          },
+          {
+            "label": "1 possibly related incidents",
+            "points": 3
+          },
+          {
+            "label": "Status contained",
+            "points": -10
+          }
+        ]
+      },
+      "label": "SYNTHETIC"
+    },
+    {
+      "id": "09afe454-81af-44ba-af47-c22989204f53",
+      "reference": "INC-0056",
+      "title": "Unknown program found during a routine scan",
+      "description": "The weekly scan found an unsigned program on WS-877 and 3 other machines. The file hash is effbd69a0fb41addd0e0b1e604f3906ddbb63b68529af727e248d918acaefa9c. It had been added to the start-up list 3 days earlier.\n\n[Synthetic record. This never happened.]",
+      "organization": "Korvani Institute of Technology (Synthetic 4)",
+      "category": "malware",
+      "severity": "medium",
+      "status": "open",
+      "detected_at": "2026-12-18 22:47:06.018700+00:00",
+      "reported_at": "2026-12-19 08:31:06.018700+00:00",
+      "resolved_at": null,
+      "assigned_to": null,
+      "indicators": 1,
+      "related": 1,
+      "risk": {
+        "score": 40,
+        "parts": [
+          {
+            "label": "Severity medium",
+            "points": 35
+          },
+          {
+            "label": "1 indicators",
+            "points": 2
+          },
+          {
+            "label": "1 possibly related incidents",
+            "points": 3
+          }
+        ]
+      },
+      "label": "SYNTHETIC"
+    },
+    {
+      "id": "2bb2fbe1-8432-4a81-9e04-f2fb1ef463d4",
+      "reference": "INC-0057",
+      "title": "List of accounts offered on a forum",
+      "description": "A partner pointed out a post offering 182 account records and naming our portal. The seller's page was at notice-comet-63.test. Sample rows match an old test extract, so the source may be a former supplier.\n\n[Synthetic record. This never happened.]",
+      "organization": "Tarindra Cooperative Bank (Synthetic 4)",
+      "category": "data_breach",
+      "severity": "high",
+      "status": "open",
+      "detected_at": "2026-12-19 07:17:12.150831+00:00",
+      "reported_at": "2026-12-19 17:13:12.150831+00:00",
+      "resolved_at": null,
+      "assigned_to": null,
+      "indicators": 1,
+      "related": 1,
+      "risk": {
+        "score": 65,
+        "parts": [
+          {
+            "label": "Severity high",
+            "points": 60
+          },
+          {
+            "label": "1 indicators",
+            "points": 2
+          },
+          {
+            "label": "1 possibly related incidents",
+            "points": 3
+          }
+        ]
+      },
+      "label": "SYNTHETIC"
+    },
+    {
+      "id": "fe390ffd-3132-4077-8a62-2e7f7556912d",
+      "reference": "INC-0058",
+      "title": "Public website slow, then unreachable",
+      "description": "Requests to the public website rose to 324 times the usual level in 4 minutes. Many came from the range around 203.0.113.8. The provider now filters the traffic and the site is back.\n\n[Synthetic record. This never happened.]",
+      "organization": "Korvani Institute of Technology (Synthetic 4)",
+      "category": "ddos",
+      "severity": "medium",
+      "status": "open",
+      "detected_at": "2026-12-19 13:29:53.965143+00:00",
+      "reported_at": "2026-12-19 19:22:53.965143+00:00",
+      "resolved_at": null,
+      "assigned_to": null,
+      "indicators": 1,
+      "related": 1,
+      "risk": {
+        "score": 40,
+        "parts": [
+          {
+            "label": "Severity medium",
+            "points": 35
+          },
+          {
+            "label": "1 indicators",
+            "points": 2
+          },
+          {
+            "label": "1 possibly related incidents",
+            "points": 3
+          }
+        ]
+      },
+      "label": "SYNTHETIC"
+    }
+  ],
+  "indicators": [
+    {
+      "id": "8e857b80-77bf-4945-b915-bbc3a2a7a2d9",
+      "type": "domain",
+      "value": "account-pebble-27.test",
+      "category": "malware",
+      "severity": "high",
+      "confidence": 80,
+      "first_seen": "2026-12-07 22:47:23.761000+00:00",
+      "last_seen": "2026-12-07 22:47:23.761000+00:00",
+      "source": "DS-0004 (generated)",
+      "explanation": "The domain named in the report. Its ending is reserved for examples and can never be registered.",
+      "incidents": [
+        {
+          "id": "6bc926c6-2a77-4a5d-912f-0edea582f5e3",
+          "reference": "INC-0051"
+        }
+      ]
+    },
+    {
+      "id": "4b2c9a26-61d3-4056-8b46-670fde6d80ee",
+      "type": "domain",
+      "value": "notice-comet-63.test",
+      "category": "data_breach",
+      "severity": "high",
+      "confidence": 80,
+      "first_seen": "2026-12-19 07:17:12.150831+00:00",
+      "last_seen": "2026-12-19 07:17:12.150831+00:00",
+      "source": "DS-0004 (generated)",
+      "explanation": "The domain named in the report. Its ending is reserved for examples and can never be registered.",
+      "incidents": [
+        {
+          "id": "2bb2fbe1-8432-4a81-9e04-f2fb1ef463d4",
+          "reference": "INC-0057"
+        }
+      ]
+    },
+    {
+      "id": "d3aef938-8752-49e5-beb3-2673120a0bd0",
+      "type": "domain",
+      "value": "secure-meadow-97.invalid",
+      "category": "ransomware",
+      "severity": "critical",
+      "confidence": 80,
+      "first_seen": "2026-12-09 17:05:11.748159+00:00",
+      "last_seen": "2026-12-09 17:05:11.748159+00:00",
+      "source": "DS-0004 (generated)",
+      "explanation": "The domain named in the report. Its ending is reserved for examples and can never be registered.",
+      "incidents": [
+        {
+          "id": "b8175dc2-dbe1-4ced-9b61-326e6e92fe3f",
+          "reference": "INC-0052"
+        }
+      ]
+    },
+    {
+      "id": "00af66b4-ac29-4866-b3ad-729848db62a6",
+      "type": "domain",
+      "value": "update-orchid-46.example",
+      "category": "suspicious_network",
+      "severity": "medium",
+      "confidence": 80,
+      "first_seen": "2026-12-06 21:30:08.191080+00:00",
+      "last_seen": "2026-12-06 21:30:08.191080+00:00",
+      "source": "DS-0004 (generated)",
+      "explanation": "The domain named in the report. Its ending is reserved for examples and can never be registered.",
+      "incidents": [
+        {
+          "id": "798b26a7-9611-4cfb-8d30-714abf1dfb47",
+          "reference": "INC-0049"
+        }
+      ]
+    },
+    {
+      "id": "34eed2c8-8a99-4eb4-962f-768f2aa7b78d",
+      "type": "hash",
+      "value": "179f51a114fac91fc69b656093bf7bcb15d6517bec26267f4ad6a4156b4fae8d",
+      "category": "malware",
+      "severity": "high",
+      "confidence": 90,
+      "first_seen": "2026-12-07 22:47:23.761000+00:00",
+      "last_seen": "2026-12-07 22:47:23.761000+00:00",
+      "source": "DS-0004 (generated)",
+      "explanation": "The real SHA-256 of a harmless text file made by the generator.",
+      "incidents": [
+        {
+          "id": "6bc926c6-2a77-4a5d-912f-0edea582f5e3",
+          "reference": "INC-0051"
+        }
+      ]
+    },
+    {
+      "id": "010868b0-2509-46b1-a083-a2f9c456abfc",
+      "type": "hash",
+      "value": "4aee07e5e426cfc8fbb7fc0ea700189111397d9cea14dffb98118124b47c6559",
+      "category": "ransomware",
+      "severity": "high",
+      "confidence": 90,
+      "first_seen": "2026-12-07 10:43:15.686359+00:00",
+      "last_seen": "2026-12-07 10:43:15.686359+00:00",
+      "source": "DS-0004 (generated)",
+      "explanation": "The real SHA-256 of a harmless text file made by the generator.",
+      "incidents": [
+        {
+          "id": "bc88979b-5bb4-469b-8152-2e4ee7a3d3d3",
+          "reference": "INC-0050"
+        }
+      ]
+    },
+    {
+      "id": "323b2df2-abdf-440b-84de-4483cfba2cb0",
+      "type": "hash",
+      "value": "effbd69a0fb41addd0e0b1e604f3906ddbb63b68529af727e248d918acaefa9c",
+      "category": "malware",
+      "severity": "medium",
+      "confidence": 90,
+      "first_seen": "2026-12-18 22:47:06.018700+00:00",
+      "last_seen": "2026-12-18 22:47:06.018700+00:00",
+      "source": "DS-0004 (generated)",
+      "explanation": "The real SHA-256 of a harmless text file made by the generator.",
+      "incidents": [
+        {
+          "id": "09afe454-81af-44ba-af47-c22989204f53",
+          "reference": "INC-0056"
+        }
+      ]
+    },
+    {
+      "id": "eadb18ad-7bf4-4b23-8400-3cfe89e17b1e",
+      "type": "ip",
+      "value": "192.0.2.65",
+      "category": "data_breach",
+      "severity": "critical",
+      "confidence": 55,
+      "first_seen": "2026-12-14 08:10:40.887866+00:00",
+      "last_seen": "2026-12-14 08:10:40.887866+00:00",
+      "source": "DS-0004 (generated)",
+      "explanation": "The address named in the report. It comes from a range reserved for documentation.",
+      "incidents": [
+        {
+          "id": "6163ea24-eb2a-4600-9937-f9c66b52a212",
+          "reference": "INC-0055"
+        }
+      ]
+    },
+    {
+      "id": "bd8fa894-4d30-430c-bca1-308dbd5d609c",
+      "type": "ip",
+      "value": "203.0.113.7",
+      "category": "suspicious_login",
+      "severity": "low",
+      "confidence": 55,
+      "first_seen": "2026-12-10 17:23:10.968615+00:00",
+      "last_seen": "2026-12-10 17:23:10.968615+00:00",
+      "source": "DS-0004 (generated)",
+      "explanation": "The address named in the report. It comes from a range reserved for documentation.",
+      "incidents": [
+        {
+          "id": "afd4c296-3e05-41b9-9c3b-2eaace83f156",
+          "reference": "INC-0054"
+        }
+      ]
+    },
+    {
+      "id": "28740eaa-730f-4a02-889b-d46f457fdded",
+      "type": "ip",
+      "value": "203.0.113.8",
+      "category": "ddos",
+      "severity": "medium",
+      "confidence": 55,
+      "first_seen": "2026-12-19 13:29:53.965143+00:00",
+      "last_seen": "2026-12-19 13:29:53.965143+00:00",
+      "source": "DS-0004 (generated)",
+      "explanation": "The address named in the report. It comes from a range reserved for documentation.",
+      "incidents": [
+        {
+          "id": "fe390ffd-3132-4077-8a62-2e7f7556912d",
+          "reference": "INC-0058"
+        }
+      ]
+    }
+  ],
+  "investigations": [
+    {
+      "id": "3b959071-947f-44b4-9d86-876e17b9cfa0",
+      "reference": "INV-0011",
+      "title": "Review: Encryption stopped on one workstation",
+      "summary": "Practice case about one incident at Jalvanta Community Hospital. All of it is synthetic.",
+      "status": "active",
+      "lead": "Vikram Desai",
+      "created_at": "2026-12-26 10:24:46.726015+00:00"
+    }
+  ],
+  "evidence": [
+    {
+      "id": "3ef34f61-722c-44ca-86b0-08d516628906",
+      "reference": "EV-2026-0028",
+      "filename": "suspicious-email.eml",
+      "kind": "email",
+      "size": 807,
+      "sha256": "abaeb090c80a17d89adccd24cb82b34c43064df0d0a924db0bc28ce71c351ac5",
+      "status": "unverified",
+      "custodian": "Dr. Meera Iyer",
+      "collected_at": "2026-12-09 19:05:11.748159+00:00",
+      "ledger": {
+        "mode": "besu",
+        "tx": "0xe487d73f6fe17ab168ba93ff979e7b81019a639dd0ecd363db73ad8e2d6e3473",
+        "block": 134
+      },
+      "label": "SYNTHETIC"
+    },
+    {
+      "id": "2d86d25e-b0d5-42dd-8b08-6ff4ab854487",
+      "reference": "EV-2026-0029",
+      "filename": "security-events.log",
+      "kind": "log",
+      "size": 1665,
+      "sha256": "1281823b4852aa81f42acc2cecfb4de982e25aee7f2ae3e46941373dc401e1fd",
+      "status": "unverified",
+      "custodian": "Vikram Desai",
+      "collected_at": "2026-12-09 19:05:11.748159+00:00",
+      "ledger": {
+        "mode": "besu",
+        "tx": "0xfd8729d9e2c60bc1477446d0a8de66830ffd6e816b9e2e458a3b9b8de81875aa",
+        "block": 134
+      },
+      "label": "SYNTHETIC"
+    },
+    {
+      "id": "b86f3f51-4ef4-448d-ac8b-ef4095aa1cad",
+      "reference": "EV-2026-0030",
+      "filename": "sign-in-records.csv",
+      "kind": "log",
+      "size": 926,
+      "sha256": "68d69cedbbe36117190fc59b9180df110f9109aba5a3bdaa74c35a688250cc0c",
+      "status": "unverified",
+      "custodian": "Vikram Desai",
+      "collected_at": "2026-12-09 19:05:11.748159+00:00",
+      "ledger": {
+        "mode": "besu",
+        "tx": "0x5ca729b743545d85ca5b3d930868325b0a5d1de03ad131f799d6d183ea981d79",
+        "block": 136
+      },
+      "label": "SYNTHETIC"
+    }
+  ],
+  "records": []
+}

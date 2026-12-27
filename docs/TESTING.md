@@ -7,6 +7,7 @@
 | Website: types, style and build | `npm run typecheck`, `npm run lint`, `npm run build` | |
 | Whole app in a real browser | `npm run e2e` | The running app and Google Chrome |
 | Live mode in a real browser | `npm run e2e:live` | An empty throwaway installation in live mode, and Google Chrome |
+| Data Lab test centre | **Data Lab > Automated Test Centre > Run all tests** | The running app in demo mode |
 | Built-in demonstration | **Demo & Testing Centre > Run all tests** | The running app |
 
 ## API tests on PostgreSQL and Besu
@@ -37,7 +38,7 @@ In PowerShell, set the address first: `$env:BASE_URL = 'http://localhost:8080'`.
 
 **The last flow resets the demo data.** It deletes all cases, so never run this against records you want to keep.
 
-The twelve flows cover sign-in and search, reporting, the copilot, a genuine bank SMS, evidence and custody transfer, tamper detection, the digital twin, sharing, emergency rooms, the graph and map, forensic reports, and the demo centre. They also fail when a page logs an error.
+The fifteen flows cover sign-in and search, reporting, the copilot, a genuine bank SMS, evidence and custody transfer, tamper detection, the digital twin, sharing, emergency rooms, the graph and map, forensic reports, the demo centre, and three flows through the Data Lab with Judge Mode. They also fail when a page logs an error.
 
 ### Live mode
 
@@ -51,6 +52,10 @@ docker compose -p sentinel-check --env-file /tmp/check.env up -d --build --wait
 docker compose -p sentinel-check --env-file /tmp/check.env down -v    # deletes the throwaway installation
 rm /tmp/check.env
 ```
+
+## Data Lab
+
+The 30 tests of the test centre and their results are described in the [testing guide of the Data Lab](data-lab/TESTING_GUIDE.md). The last recorded run is in the [test report](data-lab/TEST_REPORT.md).
 
 ## Manual end-to-end check
 

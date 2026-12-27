@@ -1,6 +1,6 @@
 import {
-  Activity, Bell, Bot, Bug, Building2, ChartNoAxesCombined, ClipboardCheck, FileLock2, FlaskConical, Fingerprint, LayoutDashboard, Link2, Map as MapIcon, Microscope,
-  Network, ScrollText, Settings, Share2, Siren, SquareStack, type LucideIcon,
+  Activity, Bell, Bot, Bug, Building2, ChartNoAxesCombined, Clapperboard, ClipboardCheck, Database, FileInput, FileLock2, FlaskConical, Fingerprint, LayoutDashboard, Link2, ListChecks, Map as MapIcon, Microscope,
+  Network, Presentation, ScrollText, Settings, Share2, Siren, SquareStack, WandSparkles, type LucideIcon,
 } from 'lucide-react'
 
 export interface NavItem { to: string; label: string; icon: LucideIcon; need?: string; about: string }
@@ -34,6 +34,14 @@ export const NAV: NavGroup[] = [
   { label: 'Practice', items: [
     { to: '/app/twin', label: 'Attack Digital Twin', icon: SquareStack, about: 'Play a simulated attack' },
     { to: '/app/demo', label: 'Demo & Testing Centre', icon: FlaskConical, need: 'demo.run', about: 'Run the six built-in tests' },
+  ] },
+  { label: 'Data Lab', items: [
+    { to: '/app/data-lab', label: 'Data Lab Dashboard', icon: Database, need: 'datalab.use', about: 'Practice data and what it contains' },
+    { to: '/app/data-lab/generate', label: 'Dataset Generator', icon: WandSparkles, need: 'datalab.use', about: 'Make synthetic incidents and evidence' },
+    { to: '/app/data-lab/scenarios', label: 'Demo Scenarios', icon: Clapperboard, need: 'datalab.use', about: 'Four complete cases in one click' },
+    { to: '/app/data-lab/import', label: 'Dataset Importer', icon: FileInput, need: 'datalab.use', about: 'Read public research data' },
+    { to: '/app/data-lab/tests', label: 'Automated Test Centre', icon: ListChecks, need: 'datalab.use', about: 'Real checks of every function' },
+    { to: '/app/data-lab/judge', label: 'Judge Mode', icon: Presentation, need: 'datalab.use', about: 'A guided demonstration in six minutes' },
   ] },
   { label: 'Administration', items: [
     { to: '/app/organizations', label: 'Organizations', icon: Building2, need: 'org.manage', about: 'Members and accounts' },

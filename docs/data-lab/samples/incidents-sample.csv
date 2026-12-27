@@ -1,0 +1,7 @@
+title,description,category,severity,status,detected_at,state,data_label
+Parcel message with a payment link,Several employees received a text about a parcel fee. The link led to parcel-fee-harbour.example and nobody paid.,Phishing,Medium,Resolved,2026-11-03 09:20,Gujarat,SYNTHETIC
+Meeting room screen locked by a note,A computer in a meeting room showed a ransom note after a visitor used it. It held no files and was replaced.,Ransomware,High,Contained,2026-11-05 14:05,Kerala,SYNTHETIC
+Website slow after a burst of requests,The public site answered slowly for twenty minutes. Most requests came from 198.51.100.77 and were filtered.,DDoS,Medium,Resolved,2026-11-09 18:40,Karnataka,SYNTHETIC
+Library account used at night,A library account signed in at 03:10 from 203.0.113.140. The owner was asleep and changed the password.,Suspicious Login,Low,Resolved,2026-11-12 03:10,Punjab,SYNTHETIC
+Old test server answers from outside,A forgotten test server was reachable without a password. It held sample data only and was switched off.,Unauthorized Access,Medium,Resolved,2026-11-15 11:00,Odisha,SYNTHETIC
+Price list sent to a private mailbox,An employee sent an internal price list to a private mailbox to work from home. The rule was explained again.,Insider Threat,Low,Resolved,2026-11-18 16:30,Telangana,SYNTHETIC
