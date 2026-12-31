@@ -1,5 +1,5 @@
 import {
-  Activity, Bell, Bot, Bug, Building2, ChartNoAxesCombined, Clapperboard, ClipboardCheck, Database, FileInput, FileLock2, FlaskConical, Fingerprint, LayoutDashboard, Link2, ListChecks, Map as MapIcon, Microscope,
+  Activity, ArrowRightLeft, Bell, Blocks, Bot, Bug, Building2, ChartNoAxesCombined, Clapperboard, ClipboardCheck, Database, FileCode2, FileInput, FileLock2, FlaskConical, Fingerprint, LayoutDashboard, Link2, ListChecks, Map as MapIcon, Microscope,
   Network, Presentation, ScrollText, Settings, Share2, Siren, SquareStack, WandSparkles, type LucideIcon,
 } from 'lucide-react'
 
@@ -30,6 +30,11 @@ export const NAV: NavGroup[] = [
     { to: '/app/custody', label: 'Chain of Custody', icon: Link2, need: 'evidence.view', about: 'Who held what, and when' },
     { to: '/app/investigations', label: 'Forensic Investigation Room', icon: Microscope, need: 'investigation.view', about: 'Cases, notes and reports' },
     { to: '/app/integrity-lab', label: 'Tamper Detection Lab', icon: Fingerprint, about: 'Change a copy and see it fail' },
+  ] },
+  { label: 'Blockchain & Wallet', items: [
+    { to: '/app/blockchain', label: 'Wallet Overview', icon: Blocks, about: 'Connect MetaMask and see the network' },
+    { to: '/app/blockchain/transactions', label: 'Transactions', icon: ArrowRightLeft, about: 'What was signed, and its result' },
+    { to: '/app/blockchain/contracts', label: 'Smart Contracts', icon: FileCode2, about: 'Addresses, versions and functions' },
   ] },
   { label: 'Practice', items: [
     { to: '/app/twin', label: 'Attack Digital Twin', icon: SquareStack, about: 'Play a simulated attack' },

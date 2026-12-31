@@ -25,6 +25,14 @@ WAIT_SECONDS = 30
 PAUSE_SECONDS = 3  # after a failed connection
 
 
+class Refused(LedgerUnavailable):
+    """The node answered, but it does not accept this call. A contract adds the reason as data."""
+
+    def __init__(self, message: str, data: str | None):
+        super().__init__(message)
+        self.data = data
+
+
 class BesuLedger:
     mode = "besu"
     label = "Hyperledger Besu (permissioned network)"
@@ -54,17 +62,37 @@ class BesuLedger:
             self._down_until = time.monotonic() + PAUSE_SECONDS
             raise LedgerUnavailable("The blockchain could not be reached") from error
         if "error" in body:
-            raise LedgerUnavailable(f"The blockchain refused the request: {body['error'].get('message')}")
+            data = body["error"].get("data")
+            raise Refused(f"The blockchain refused the request: {body['error'].get('message')}", data if isinstance(data, str) else None)
         return body["result"]
+
+    def ask(self, method: str, *params):
+        """A question to the node, for the wallet functions in app/chain."""
+        return self._rpc(method, *params)
+
+    @property
+    def sender(self) -> str:
+        """The platform's own account."""
+        return self._sender
+
+    def transact(self, data: bytes, to: str | None, value: int = 0) -> dict:
+        """Sends one transaction from the platform's account and waits until it succeeded."""
+        with self._lock:
+            self._prepare()
+            tx = self._send(data, to, value)
+            receipt = self._wait(lambda: self._rpc("eth_getTransactionReceipt", tx), "the transaction")
+        if int(receipt["status"], 16) != 1:
+            raise Refused(f"The transaction {tx} failed", receipt.get("revertReason"))
+        return receipt
 
     def _nonce(self) -> int:
         return int(self._rpc("eth_getTransactionCount", self._sender, "pending"), 16)
 
-    def _send(self, data: bytes, to: str | None) -> str:
-        call = {"from": self._sender, "data": "0x" + data.hex(), "gasPrice": "0x0"} | ({"to": to} if to else {})
+    def _send(self, data: bytes, to: str | None, value: int = 0) -> str:
+        call = {"from": self._sender, "data": "0x" + data.hex(), "gasPrice": "0x0", "value": hex(value)} | ({"to": to} if to else {})
         gas = int(self._rpc("eth_estimateGas", call), 16) * 12 // 10
         chain_id = int(self._rpc("eth_chainId"), 16)
-        fields = [self._nonce(), 0, gas, bytes.fromhex(to[2:]) if to else b"", 0, data]
+        fields = [self._nonce(), 0, gas, bytes.fromhex(to[2:]) if to else b"", value, data]
         # EIP-155: signing the chain id stops the transaction being replayed on another chain.
         signature = self._signer.sign_msg(rlp.encode([*fields, chain_id, 0, 0]))
         signed = [*fields, signature.v + 35 + 2 * chain_id, signature.r, signature.s]
@@ -82,13 +110,17 @@ class BesuLedger:
     def _deployed(self) -> bool:
         return self._rpc("eth_getCode", self.contract, "latest") != "0x"
 
+    def _prepare(self) -> None:
+        """The EvidenceRegistry has to be this account's first transaction, whatever is sent after it."""
+        if not self._deployed():
+            if self._nonce() == 0:
+                self._send(BYTECODE, None)
+            self._wait(self._deployed, "the contract to be deployed")
+
     def record(self, session: Session, items: list[tuple[bytes, str]]) -> list[Receipt]:
         """Record (key, SHA-256) pairs in order and wait for them. Safe to retry."""
         with self._lock:
-            if not self._deployed():
-                if self._nonce() == 0:
-                    self._send(BYTECODE, None)
-                self._wait(self._deployed, "the contract to be deployed")
+            self._prepare()
             sent = {
                 key: self._send(RECORD + encode(["bytes32", "bytes32"], [key, bytes.fromhex(sha256)]), self.contract)
                 for key, sha256 in items

@@ -1,3 +1,5 @@
 * text=auto eol=lf
 *.ps1 text eol=crlf
 *.png binary
+# The hashes in the README belong to these exact bytes.
+docs/wallet-test-data/*.csv -text

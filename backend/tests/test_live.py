@@ -73,7 +73,7 @@ def test_live_mode_starts_empty_and_is_set_up_once():
 
 def test_setup_is_closed_in_demo_mode(admin):
     site = admin.get("/api/auth/site").json()
-    assert site == {"demo_mode": True, "setup_needed": False, "states": []}
+    assert site == {"demo_mode": True, "setup_needed": False, "states": [], "google": None}
     body = {"full_name": "First Person", "email": "first@example.org", "password": "a long enough password", "org_name": "Org", "state": "Gujarat"}
     assert admin.post("/api/auth/setup", json=body).status_code == 409
 

@@ -22,24 +22,30 @@ services:
     image: hyperledger/besu:26.12.1
     user: root
     entrypoint: ["bash", "/config/init.sh"]
-    volumes: ["./infra/besu:/config:ro", "besu-network:/network", "besu-data:/data"]
+    environment: { BESU_SIGNER_KEY: "${BESU_SIGNER_KEY:?run scripts/setup first}" }
+    volumes: ["./infra/besu:/config:ro", "besu-network:/network", "besu-data:/data", "besu-2-data:/data-2", "besu-3-data:/data-3", "besu-4-data:/data-4"]
 
-  # One validator: enough to demonstrate, but no fault tolerance. Use at least four in production.
-  besu:
+  # Four validators (QBFT): the network keeps working when one of them stops. They run on one computer here. In a real
+  # deployment, independent organizations would each run one. Nodes 1, 3 and 4 can only be reached inside Docker.
+  besu: &besu
     image: hyperledger/besu:26.12.1
     depends_on: { besu-init: { condition: service_completed_successfully } }
-    environment: { BESU_OPTS: -Xmx768m }
-    command:
+    environment: { BESU_OPTS: -Xmx512m, BESU_NODE_PRIVATE_KEY_FILE: /network/validator.key }
+    command: &besu-command
       - --data-path=/data
       - --genesis-file=/network/genesis.json
-      - --node-private-key-file=/network/validator.key
+      - --static-nodes-file=/network/static-nodes.json
+      - --Xdns-enabled=true
+      - --Xdns-update-enabled=true
       - --sync-mode=FULL
+      - --sync-min-peers=1
       - --min-gas-price=0
+      - --min-priority-fee=0
       - --discovery-enabled=false
       - --rpc-http-enabled
       - --rpc-http-host=0.0.0.0
-      - --host-allowlist=localhost,127.0.0.1,besu
-    ports: ["127.0.0.1:${BESU_PORT:-8555}:8545"]
+      - --rpc-http-api=ETH,NET,WEB3,QBFT
+      - --host-allowlist=localhost,127.0.0.1,besu,besu-3,besu-4
     volumes: ["besu-network:/network:ro", "besu-data:/data"]
     healthcheck:
       test: ["CMD", "bash", "-c", "exec 3<>/dev/tcp/127.0.0.1/8545"]
@@ -49,23 +55,84 @@ services:
       start_period: 10s
     restart: unless-stopped
 
+  # The node for MetaMask and other programs on this computer, over HTTP and WebSocket. It cannot vote for validators.
+  besu-2:
+    <<: *besu
+    environment: { BESU_OPTS: -Xmx512m, BESU_NODE_PRIVATE_KEY_FILE: /network/validator-2.key }
+    command:
+      - --data-path=/data
+      - --genesis-file=/network/genesis.json
+      - --static-nodes-file=/network/static-nodes.json
+      - --Xdns-enabled=true
+      - --Xdns-update-enabled=true
+      - --sync-mode=FULL
+      - --sync-min-peers=1
+      - --min-gas-price=0
+      - --min-priority-fee=0
+      - --discovery-enabled=false
+      - --rpc-http-enabled
+      - --rpc-http-host=0.0.0.0
+      - --rpc-http-api=ETH,NET,WEB3
+      # Browser extensions such as MetaMask may ask this node. Websites may not.
+      - "--rpc-http-cors-origins=${WALLET_ORIGINS:-chrome-extension://[a-z]+,moz-extension://[0-9a-f-]+}"
+      - --rpc-ws-enabled
+      - --rpc-ws-host=0.0.0.0
+      - --rpc-ws-api=ETH,NET,WEB3
+      - --host-allowlist=localhost,127.0.0.1,besu-2
+    ports: ["127.0.0.1:${BESU_PORT:-8555}:8545", "127.0.0.1:${BESU_WS_PORT:-8556}:8546"]
+    volumes: ["besu-network:/network:ro", "besu-2-data:/data"]
+
+  besu-3:
+    <<: *besu
+    environment: { BESU_OPTS: -Xmx512m, BESU_NODE_PRIVATE_KEY_FILE: /network/validator-3.key }
+    command: *besu-command
+    volumes: ["besu-network:/network:ro", "besu-3-data:/data"]
+
+  besu-4:
+    <<: *besu
+    environment: { BESU_OPTS: -Xmx512m, BESU_NODE_PRIVATE_KEY_FILE: /network/validator-4.key }
+    command: *besu-command
+    volumes: ["besu-network:/network:ro", "besu-4-data:/data"]
+
+  # Lets the validators join a network that was created with fewer of them, then ends.
+  besu-validators:
+    build: ./backend
+    command: ["python", "-m", "app.chain.validators"]
+    volumes: ["besu-network:/network:ro"] # only for the public list of nodes: the keys cannot be read by this program
+    depends_on:
+      besu: { condition: service_healthy }
+      besu-2: { condition: service_healthy }
+      besu-3: { condition: service_healthy }
+      besu-4: { condition: service_healthy }
+
   api:
     build: ./backend
     depends_on:
       postgres: { condition: service_healthy }
       besu: { condition: service_healthy }
+      besu-validators: { condition: service_completed_successfully }
     environment:
       DATABASE_URL: postgresql+pg8000://sentinel:${POSTGRES_PASSWORD}@postgres:5432/sentinel
       DATA_DIR: /data
       LEDGER_MODE: besu
       BESU_URL: http://besu:8545
       BESU_SIGNER_KEY: ${BESU_SIGNER_KEY:?run scripts/setup first}
+      CHAIN_NAME: ${CHAIN_NAME:-Sentinel Core Besu Testnet}
+      CHAIN_CURRENCY: ${CHAIN_CURRENCY:-ETH}
+      WALLET_RPC_URL: ${WALLET_RPC_URL:-http://localhost:${BESU_PORT:-8555}}
+      WALLET_WS_URL: ${WALLET_WS_URL:-ws://localhost:${BESU_WS_PORT:-8556}}
+      EXPLORER_URL: ${EXPLORER_URL:-http://localhost:${EXPLORER_PORT:-8083}}
+      EXPLORER_CHECK_URL: ${EXPLORER_CHECK_URL:-http://explorer/api/v2/stats}
+      WALLET_TEST_ETH: ${WALLET_TEST_ETH:-1}
       JWT_SECRET: ${JWT_SECRET:?run scripts/setup first}
       MASTER_KEY: ${MASTER_KEY:?run scripts/setup first}
       DEMO_MODE: ${DEMO_MODE:-false}
       THREAT_FEED: ${THREAT_FEED:-true}
       DEMO_PASSWORD: ${DEMO_PASSWORD:-Sentinel@Demo2026}
       COOKIE_SECURE: ${COOKIE_SECURE:-false}
+      SITE_URL: ${SITE_URL:-http://localhost:${WEB_PORT:-8080}}
+      GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
+      GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET:-}
       AI_PROVIDER: ${AI_PROVIDER:-local}
       GEMINI_API_KEY: ${GEMINI_API_KEY:-}
       URLHAUS_AUTH_KEY: ${URLHAUS_AUTH_KEY:-}
@@ -85,7 +152,7 @@ services:
 
   web:
     build: ./frontend
-    depends_on: { api: { condition: service_healthy } }
+    depends_on: { api: { condition: service_healthy, restart: true } }  # nginx looks up the API only when it starts
     ports: ["127.0.0.1:${WEB_PORT:-8080}:8080"]
     restart: unless-stopped
 
@@ -162,11 +229,11 @@ services:
       NEXT_PUBLIC_API_HOST: localhost
       NEXT_PUBLIC_API_PORT: ${EXPLORER_PORT:-8083}
       NEXT_PUBLIC_API_WEBSOCKET_PROTOCOL: ws
-      NEXT_PUBLIC_NETWORK_NAME: SENTINEL CORE private network
+      NEXT_PUBLIC_NETWORK_NAME: Sentinel Core Besu Testnet
       NEXT_PUBLIC_NETWORK_SHORT_NAME: SENTINEL CORE
       NEXT_PUBLIC_NETWORK_ID: 1337
       NEXT_PUBLIC_NETWORK_CURRENCY_NAME: Test Ether (no value)
-      NEXT_PUBLIC_NETWORK_CURRENCY_SYMBOL: tETH
+      NEXT_PUBLIC_NETWORK_CURRENCY_SYMBOL: ETH
       NEXT_PUBLIC_NETWORK_VERIFICATION_TYPE: validation
       NEXT_PUBLIC_IS_TESTNET: "true"
       NEXT_PUBLIC_COLOR_THEME_DEFAULT: dark
@@ -204,5 +271,8 @@ volumes:
   postgres-data:
   besu-network:
   besu-data:
+  besu-2-data:
+  besu-3-data:
+  besu-4-data:
   app-data:
   explorer-data:

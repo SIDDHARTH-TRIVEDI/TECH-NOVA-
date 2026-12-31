@@ -2,6 +2,7 @@
 
 import csv
 import io
+import secrets
 import uuid
 from datetime import timedelta
 from typing import Annotated
@@ -22,6 +23,7 @@ from ..ledger import get_ledger
 from ..models import AuditLog, Incident, Organization, User, now
 from ..permissions import PERMISSIONS, ROLES, can
 from ..security import hash_password
+from ..services import google
 from ..services.system import get_settings, save_settings
 
 router = APIRouter(prefix="/api", tags=["Administration"])
@@ -51,7 +53,7 @@ class UserIn(BaseModel):
     title: Annotated[Line, Field(max_length=100)] = ""
     role: RoleKey
     org_id: uuid.UUID
-    password: NewPassword
+    password: NewPassword | None = None  # not needed for somebody who signs in with Google
 
 
 class UserPatch(BaseModel):
@@ -108,7 +110,7 @@ def update_org(org_id: uuid.UUID, body: OrgPatch, session: Db, user: allow("org.
 
 
 def account(u: User) -> dict:
-    return out.person(u) | {"email": u.email, "active": u.active, "created_at": u.created_at, "must_change_password": u.must_change_password}
+    return out.person(u) | {"email": u.email, "active": u.active, "created_at": u.created_at, "must_change_password": u.must_change_password, "google": bool(u.google_sub)}
 
 
 def check_role(role: str, org: Organization) -> None:
@@ -128,12 +130,14 @@ def create_user(body: UserIn, session: Db, user: allow("user.manage")):
     if org.dataset_id:
         raise HTTPException(422, "This organization belongs to a Data Lab dataset and disappears with it. Choose another one")
     check_role(body.role, org)
+    if not body.password and not google.enabled():
+        raise HTTPException(422, "Enter a first password")
     if session.scalar(select(User.id).where(User.email == body.email)):
         raise HTTPException(409, "This email already has an account")
     person_id = uuid.uuid4()
     public_key, signing_key = new_signing_key(str(person_id))
     person = User(id=person_id, email=body.email, full_name=body.full_name, title=body.title, role=body.role, org=org,
-                  password_hash=hash_password(body.password), must_change_password=True, public_key=public_key, signing_key=signing_key)
+                  password_hash=hash_password(body.password or secrets.token_hex(32)), must_change_password=bool(body.password), public_key=public_key, signing_key=signing_key)
     session.add(person)
     audit(session, user, "user.create", body.email, f"{body.role}, {org.name}")
     session.commit()

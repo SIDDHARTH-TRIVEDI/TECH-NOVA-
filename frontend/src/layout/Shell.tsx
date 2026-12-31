@@ -4,10 +4,12 @@ import { Dialog as RadixDialog, DropdownMenu, Popover } from 'radix-ui'
 import { Suspense, useEffect, useState } from 'react'
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
 import { LogoMark, When } from '../components/bits'
+import { WalletButton } from '../components/chain'
 import { Button, cn, Empty, Loading, Tip } from '../components/ui'
 import { change, useApi } from '../lib/api'
 import { useAuth, useMe } from '../lib/auth'
 import type { SystemInfo } from '../lib/types'
+import { WalletProvider } from '../lib/wallet'
 import { ErrorBoundary } from './ErrorBoundary'
 import { navFor, neededFor } from './nav'
 import { Onboarding } from './Onboarding'
@@ -33,7 +35,7 @@ function Sidebar({ small, onNavigate }: { small?: boolean; onNavigate?: () => vo
             )}
             {open && group.items.map(({ to, label, icon: Icon }) => {
               const link = (
-                <NavLink key={to} to={to} end={to === '/app' || to === '/app/data-lab'} onClick={onNavigate} aria-label={small ? label : undefined}
+                <NavLink key={to} to={to} end={to === '/app' || to === '/app/data-lab' || to === '/app/blockchain'} onClick={onNavigate} aria-label={small ? label : undefined}
                   className={({ isActive }) => cn('relative flex h-9 items-center gap-3 rounded-lg px-3 text-[13.5px] transition-colors', small && 'justify-center px-0',
                     isActive ? 'bg-signal/10 font-medium text-ink [&>svg]:text-signal' : 'text-muted hover:bg-raised hover:text-ink')}>
                   <Icon size={17} strokeWidth={1.8} aria-hidden /> {!small && <span className="truncate">{label}</span>}
@@ -183,6 +185,7 @@ export function Shell() {
   useEffect(() => { window.scrollTo(0, 0) }, [pathname])
 
   return (
+    <WalletProvider>
     <div className="flex min-h-dvh">
       <a href="#content" className="sr-only z-[1500] rounded-lg bg-signal px-4 py-2 text-[#04150f] focus:not-sr-only focus:fixed focus:top-3 focus:left-3">Skip to content</a>
       <aside className={cn('sticky top-0 hidden h-dvh shrink-0 flex-col border-r border-line bg-surface/60 transition-[width] duration-200 lg:flex', small ? 'w-[68px]' : 'w-64')}>
@@ -212,6 +215,7 @@ export function Shell() {
           <SearchBox />
           <div className="ml-auto flex items-center gap-1 sm:gap-2">
             {system?.demo_mode && <Tip text="All organizations, people and incidents are fictional. This prototype is not connected to CERT-In, police, courts or any government network."><span tabIndex={0} className="hidden rounded-md border border-medium/40 bg-medium/10 px-2 py-1 font-mono text-[11px] text-medium md:block">DEMO DATA</span></Tip>}
+            <WalletButton />
             <Notifications />
             <UserMenu onHelp={() => setGuide(true)} />
           </div>
@@ -230,6 +234,7 @@ export function Shell() {
       </div>
       {guide && <Onboarding onClose={() => setGuide(false)} />}
     </div>
+    </WalletProvider>
   )
 }
 

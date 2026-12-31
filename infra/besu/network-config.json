@@ -15,5 +15,5 @@
     "coinbase": "0x0000000000000000000000000000000000000000",
     "alloc": {}
   },
-  "blockchain": { "nodes": { "generate": true, "count": 1 } }
+  "blockchain": { "nodes": { "generate": true, "count": 4 } }
 }

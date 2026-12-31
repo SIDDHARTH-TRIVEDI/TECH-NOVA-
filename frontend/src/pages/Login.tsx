@@ -1,6 +1,6 @@
 import { ArrowLeft, ArrowRight, LockKeyhole, ShieldCheck } from 'lucide-react'
 import { useState, type FormEvent } from 'react'
-import { Link, Navigate, useLocation } from 'react-router-dom'
+import { Link, Navigate, useLocation, useSearchParams } from 'react-router-dom'
 import { HashStrip, Logo } from '../components/bits'
 import { LatestVulnerabilities } from '../components/vulnerabilities'
 import { Badge, Button, ErrorNote, Input, Note, Select } from '../components/ui'
@@ -10,6 +10,25 @@ import { useSite, type Site } from '../lib/site'
 import type { Me } from '../lib/types'
 
 interface Accounts { enabled: boolean; password?: string; accounts: { email: string; name: string; org: string; role: string; role_label: string; description: string }[] }
+
+const GOOGLE_PROBLEMS: Record<string, string> = {
+  unknown: 'No active account here uses that Google address. An administrator can add it under Organizations.',
+  cancelled: 'The sign-in with Google was cancelled.',
+  limit: 'Too many attempts. Wait 5 minutes and try again.',
+  unavailable: 'Google cannot be reached right now. Try again shortly.',
+}
+
+/** The browser goes to Google and comes back. Google asks only for the email address. Its rules set the colours and the logo. */
+function GoogleButton({ address }: { address: string }) {
+  return (
+    <>
+      <a href={address} className="flex h-10 items-center justify-center gap-2.5 rounded-lg border border-[#8E918F] bg-[#131314] px-3 text-sm font-medium text-[#E3E3E3] transition-colors hover:bg-[#1f1f20]">
+        <img src="/google-g.png" alt="" width={20} height={20} />Sign in with Google
+      </a>
+      <p className="my-5 flex items-center gap-3 text-[13px] text-faint before:h-px before:flex-1 before:bg-line after:h-px after:flex-1 after:bg-line">or with your password</p>
+    </>
+  )
+}
 
 /** The first visit to an empty platform: the person who installed it creates their own account. */
 function FirstSetup({ site }: { site: Site }) {
@@ -49,10 +68,13 @@ export function Login() {
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [chosen, setChosen] = useState('')
+  const problem = useSearchParams()[0].get('google')
   const { busy, error, run } = useAction()
   const from = (useLocation().state as { from?: string } | null)?.from
   if (user) return <Navigate to={from?.startsWith('/app') ? from : '/app'} replace />
 
+  // Google returns to one fixed address, so the button would not work on another one, such as a temporary public link.
+  const google = site?.google && new URL(site.google).hostname === location.hostname ? site.google : ''
   const submit = (event: FormEvent) => {
     event.preventDefault()
     setChosen('')
@@ -70,10 +92,11 @@ export function Login() {
           {site?.setup_needed ? <FirstSetup site={site} /> : <>
           <h1 className="text-2xl font-semibold tracking-tight">Sign in</h1>
           <p className="mt-1.5 text-sm text-muted">Your role decides what you can see and do.</p>
-          <form onSubmit={submit} className="mt-7 grid gap-4">
+          <div className="mt-7">{google && <GoogleButton address={google} />}</div>
+          <form onSubmit={submit} className="grid gap-4">
             <Input label="Email" type="email" name="email" autoComplete="username" required maxLength={160} value={email} onChange={(e) => setEmail(e.target.value)} />
             <Input label="Password" type="password" name="password" autoComplete="current-password" required maxLength={128} value={password} onChange={(e) => setPassword(e.target.value)} />
-            <ErrorNote error={error ?? startError} />
+            <ErrorNote error={error ?? (startError || (problem && (GOOGLE_PROBLEMS[problem] ?? 'The sign-in with Google did not work. Try again.')))} />
             <Button type="submit" variant="primary" busy={busy && !chosen} icon={LockKeyhole} className="mt-1 w-full">Sign in</Button>
           </form>
           <p className="mt-6 text-[13px] text-faint">Accounts are created by an administrator. Sign-ins are recorded in the audit log.</p>

@@ -1,0 +1,369 @@
+{
+  "compiler": "0.8.39+commit.ce47f2c8.Emscripten.clang",
+  "abi": [
+    {
+      "inputs": [
+        {
+          "internalType": "address",
+          "name": "admin",
+          "type": "address"
+        }
+      ],
+      "stateMutability": "nonpayable",
+      "type": "constructor"
+    },
+    {
+      "inputs": [],
+      "name": "AccessControlBadConfirmation",
+      "type": "error"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "address",
+          "name": "account",
+          "type": "address"
+        },
+        {
+          "internalType": "bytes32",
+          "name": "neededRole",
+          "type": "bytes32"
+        }
+      ],
+      "name": "AccessControlUnauthorizedAccount",
+      "type": "error"
+    },
+    {
+      "inputs": [],
+      "name": "InvalidWallet",
+      "type": "error"
+    },
+    {
+      "anonymous": false,
+      "inputs": [
+        {
+          "indexed": true,
+          "internalType": "bytes32",
+          "name": "role",
+          "type": "bytes32"
+        },
+        {
+          "indexed": true,
+          "internalType": "bytes32",
+          "name": "previousAdminRole",
+          "type": "bytes32"
+        },
+        {
+          "indexed": true,
+          "internalType": "bytes32",
+          "name": "newAdminRole",
+          "type": "bytes32"
+        }
+      ],
+      "name": "RoleAdminChanged",
+      "type": "event"
+    },
+    {
+      "anonymous": false,
+      "inputs": [
+        {
+          "indexed": true,
+          "internalType": "bytes32",
+          "name": "role",
+          "type": "bytes32"
+        },
+        {
+          "indexed": true,
+          "internalType": "address",
+          "name": "account",
+          "type": "address"
+        },
+        {
+          "indexed": true,
+          "internalType": "address",
+          "name": "sender",
+          "type": "address"
+        }
+      ],
+      "name": "RoleGranted",
+      "type": "event"
+    },
+    {
+      "anonymous": false,
+      "inputs": [
+        {
+          "indexed": true,
+          "internalType": "bytes32",
+          "name": "role",
+          "type": "bytes32"
+        },
+        {
+          "indexed": true,
+          "internalType": "address",
+          "name": "account",
+          "type": "address"
+        },
+        {
+          "indexed": true,
+          "internalType": "address",
+          "name": "sender",
+          "type": "address"
+        }
+      ],
+      "name": "RoleRevoked",
+      "type": "event"
+    },
+    {
+      "anonymous": false,
+      "inputs": [
+        {
+          "indexed": true,
+          "internalType": "address",
+          "name": "wallet",
+          "type": "address"
+        },
+        {
+          "indexed": false,
+          "internalType": "bool",
+          "name": "evidence",
+          "type": "bool"
+        },
+        {
+          "indexed": false,
+          "internalType": "bool",
+          "name": "custody",
+          "type": "bool"
+        },
+        {
+          "indexed": false,
+          "internalType": "bool",
+          "name": "incident",
+          "type": "bool"
+        },
+        {
+          "indexed": false,
+          "internalType": "bool",
+          "name": "intel",
+          "type": "bool"
+        }
+      ],
+      "name": "WalletRolesSet",
+      "type": "event"
+    },
+    {
+      "inputs": [],
+      "name": "CUSTODY_ROLE",
+      "outputs": [
+        {
+          "internalType": "bytes32",
+          "name": "",
+          "type": "bytes32"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    },
+    {
+      "inputs": [],
+      "name": "DEFAULT_ADMIN_ROLE",
+      "outputs": [
+        {
+          "internalType": "bytes32",
+          "name": "",
+          "type": "bytes32"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    },
+    {
+      "inputs": [],
+      "name": "EVIDENCE_ROLE",
+      "outputs": [
+        {
+          "internalType": "bytes32",
+          "name": "",
+          "type": "bytes32"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    },
+    {
+      "inputs": [],
+      "name": "INCIDENT_ROLE",
+      "outputs": [
+        {
+          "internalType": "bytes32",
+          "name": "",
+          "type": "bytes32"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    },
+    {
+      "inputs": [],
+      "name": "INTEL_ROLE",
+      "outputs": [
+        {
+          "internalType": "bytes32",
+          "name": "",
+          "type": "bytes32"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "bytes32",
+          "name": "role",
+          "type": "bytes32"
+        }
+      ],
+      "name": "getRoleAdmin",
+      "outputs": [
+        {
+          "internalType": "bytes32",
+          "name": "",
+          "type": "bytes32"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "bytes32",
+          "name": "role",
+          "type": "bytes32"
+        },
+        {
+          "internalType": "address",
+          "name": "account",
+          "type": "address"
+        }
+      ],
+      "name": "grantRole",
+      "outputs": [],
+      "stateMutability": "nonpayable",
+      "type": "function"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "bytes32",
+          "name": "role",
+          "type": "bytes32"
+        },
+        {
+          "internalType": "address",
+          "name": "account",
+          "type": "address"
+        }
+      ],
+      "name": "hasRole",
+      "outputs": [
+        {
+          "internalType": "bool",
+          "name": "",
+          "type": "bool"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "bytes32",
+          "name": "role",
+          "type": "bytes32"
+        },
+        {
+          "internalType": "address",
+          "name": "callerConfirmation",
+          "type": "address"
+        }
+      ],
+      "name": "renounceRole",
+      "outputs": [],
+      "stateMutability": "nonpayable",
+      "type": "function"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "bytes32",
+          "name": "role",
+          "type": "bytes32"
+        },
+        {
+          "internalType": "address",
+          "name": "account",
+          "type": "address"
+        }
+      ],
+      "name": "revokeRole",
+      "outputs": [],
+      "stateMutability": "nonpayable",
+      "type": "function"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "address",
+          "name": "wallet",
+          "type": "address"
+        },
+        {
+          "internalType": "bool",
+          "name": "evidence",
+          "type": "bool"
+        },
+        {
+          "internalType": "bool",
+          "name": "custody",
+          "type": "bool"
+        },
+        {
+          "internalType": "bool",
+          "name": "incident",
+          "type": "bool"
+        },
+        {
+          "internalType": "bool",
+          "name": "intel",
+          "type": "bool"
+        }
+      ],
+      "name": "setWalletRoles",
+      "outputs": [],
+      "stateMutability": "nonpayable",
+      "type": "function"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "bytes4",
+          "name": "interfaceId",
+          "type": "bytes4"
+        }
+      ],
+      "name": "supportsInterface",
+      "outputs": [
+        {
+          "internalType": "bool",
+          "name": "",
+          "type": "bool"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    }
+  ],
+  "bytecode": "608060405234801561001057600080fd5b5060405161082838038061082883398101604081905261002f91610114565b6001600160a01b038116610056576040516323455ba160e01b815260040160405180910390fd5b610061600082610068565b5050610144565b6000828152602081815260408083206001600160a01b038516845290915281205460ff1661010a576000838152602081815260408083206001600160a01b03861684529091529020805460ff191660011790556100c23390565b6001600160a01b0316826001600160a01b0316847f2f8788117e7eff1d82e926ec794901d17c78024a50270940304540a733656f0d60405160405180910390a450600161010e565b5060005b92915050565b60006020828403121561012657600080fd5b81516001600160a01b038116811461013d57600080fd5b9392505050565b6106d5806101536000396000f3fe608060405234801561001057600080fd5b50600436106100b45760003560e01c80637695bf4e116100715780637695bf4e1461017457806391d148541461019b578063a217fddf146101ae578063c798b0a0146101b6578063cc5dae38146101dd578063d547741f1461020457600080fd5b806301ffc9a7146100b9578063248a9ca3146100e15780632f2ff15d1461011257806336568abe146101275780634fb7b0e41461013a5780636a7425e714610161575b600080fd5b6100cc6100c7366004610598565b610217565b60405190151581526020015b60405180910390f35b6101046100ef3660046105c9565b60009081526020819052604090206001015490565b6040519081526020016100d8565b6101256101203660046105fe565b61024e565b005b6101256101353660046105fe565b610279565b6101047fca5e4e4f807a2614af4d628885f1145e44e4ad792c0b24d5b311a8d8f8678aa981565b61012561016f36600461063a565b6102b1565b6101047f8511e04441ec6808e03b12ac6389a689b7a7778a67293899e52613dbb84cce7c81565b6100cc6101a93660046105fe565b6103ef565b610104600081565b6101047f19e830aae39b97388d5da7cf0f558c39ea94b9456ab7d5c568d881f389f3ccd581565b6101047f3dca6a674b81623858ebce57c7c20a50818c6ef662d2d4d75230636c3a4f75cb81565b6101256102123660046105fe565b610418565b60006001600160e01b03198216637965db0b60e01b148061024857506301ffc9a760e01b6001600160e01b03198316145b92915050565b6000828152602081905260409020600101546102698161043d565b610273838361044a565b50505050565b6001600160a01b03811633146102a25760405163334bd91960e11b815260040160405180910390fd5b6102ac82826104dc565b505050565b60006102bc8161043d565b6001600160a01b0386166102e3576040516323455ba160e01b815260040160405180910390fd5b61030e7f3dca6a674b81623858ebce57c7c20a50818c6ef662d2d4d75230636c3a4f75cb8787610547565b6103397fca5e4e4f807a2614af4d628885f1145e44e4ad792c0b24d5b311a8d8f8678aa98786610547565b6103647f19e830aae39b97388d5da7cf0f558c39ea94b9456ab7d5c568d881f389f3ccd58785610547565b61038f7f8511e04441ec6808e03b12ac6389a689b7a7778a67293899e52613dbb84cce7c8784610547565b604080518615158152851515602082015284151581830152831515606082015290516001600160a01b038816917fdd1dc934e01de557d04be9d4791acf6ff5f3ad5935f24d8a9ab3205b9ca9dac4919081900360800190a2505050505050565b6000918252602082815260408084206001600160a01b0393909316845291905290205460ff1690565b6000828152602081905260409020600101546104338161043d565b61027383836104dc565b6104478133610557565b50565b600061045683836103ef565b6104d4576000838152602081815260408083206001600160a01b03861684529091529020805460ff1916600117905561048c3390565b6001600160a01b0316826001600160a01b0316847f2f8788117e7eff1d82e926ec794901d17c78024a50270940304540a733656f0d60405160405180910390a4506001610248565b506000610248565b60006104e883836103ef565b156104d4576000838152602081815260408083206001600160a01b0386168085529252808320805460ff1916905551339286917ff6391f5c32d9c69d2a47ea670b442974b53935d1edc7fd64eb21e047a839171b9190a4506001610248565b801561043357610273838361044a565b61056182826103ef565b6105945760405163e2517d3f60e01b81526001600160a01b03821660048201526024810183905260440160405180910390fd5b5050565b6000602082840312156105aa57600080fd5b81356001600160e01b0319811681146105c257600080fd5b9392505050565b6000602082840312156105db57600080fd5b5035919050565b80356001600160a01b03811681146105f957600080fd5b919050565b6000806040838503121561061157600080fd5b82359150610621602084016105e2565b90509250929050565b803580151581146105f957600080fd5b600080600080600060a0868803121561065257600080fd5b61065b866105e2565b94506106696020870161062a565b93506106776040870161062a565b92506106856060870161062a565b91506106936080870161062a565b9050929550929590935056fea264697066735822122058026fae68503c0ff48c0c778e48ca51ecda95e409cb6f5c15d40b7cbc217f1464736f6c63430008270033"
+}

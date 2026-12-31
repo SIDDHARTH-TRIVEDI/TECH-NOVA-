@@ -6,7 +6,7 @@ export type Phase = 'containment' | 'evidence' | 'notification' | 'investigation
 export interface Org { id: string; name: string; kind: string; state: string; city: string; is_demo: boolean; generated?: boolean; active?: boolean; users?: number; incidents?: number; contact_email?: string }
 export interface Person { id: string; name: string; title: string; role: Role; role_label: string; org: string; org_id: string; is_demo: boolean; can_lead?: boolean }
 export interface Me extends Person { email: string; organization: Org; permissions: string[]; onboarded: boolean; must_change_password: boolean; public_key: string }
-export interface Account extends Person { email: string; active: boolean; created_at: string; must_change_password: boolean }
+export interface Account extends Person { email: string; active: boolean; created_at: string; must_change_password: boolean; google: boolean }
 
 export interface Incident {
   id: string | null; reference: string; title: string; category: string; severity: Severity; status: string; visibility?: string
@@ -37,7 +37,7 @@ export interface CustodyEvent {
   id: string; evidence_id: string; number: number; user_name: string; user_role: string; org_name: string; action: string; detail: string; created_at: string
   previous_hash: string; event_hash: string; signature: string; public_key: string; ledger: LedgerInfo; evidence_reference?: string; filename?: string
 }
-export interface Verification { id: string; method: string; submitted_name: string; computed_sha256: string | null; recorded_sha256: string; ledger_sha256: string | null; result: 'pass' | 'fail' | 'unconfirmed'; explanation: string; user: Person; created_at: string }
+export interface Verification { id: string; method: string; submitted_name: string; computed_sha256: string | null; recorded_sha256: string; ledger_sha256: string | null; registry_sha256: string | null; outcome: 'verified' | 'tampered' | 'not_registered' | 'error' | null; result: 'pass' | 'fail' | 'unconfirmed'; explanation: string; user: Person; created_at: string }
 export interface Transfer { id: string; evidence: { id: string; reference: string; filename: string }; from: Person; to: Person; reason: string; status: string; created_at: string; decided_at: string | null }
 export interface EvidenceDetail extends Evidence {
   custody: CustodyEvent[]; custody_check: { status: 'intact' | 'waiting' | 'tampered' | 'unchecked'; recorded: number; problem: string | null }
@@ -98,3 +98,45 @@ export interface SystemInfo {
 
 export interface Vulnerability { cve: string; vendor: string; product: string; name: string; description: string; action: string; links: string[]; date_added: string; due_date: string | null; ransomware: boolean }
 export interface Feed { enabled: boolean; total: number; updated_at: string | null; error: string | null; source: { name: string; url: string; licence: string } }
+
+export interface ChainNetwork { name: string; currency: string; chain_id: number; genesis: string; rpc_url: string; ws_url: string; explorer_url: string | null; height: number; block_time: number }
+export interface LinkedWallet {
+  id: string; address: string; status: 'pending' | 'approved' | 'revoked'; roles: string[]; ready: boolean; user: Person; created_at: string
+  decided_at: string | null; decided_by: Person | null; access_tx: string | null; funding_tx: string | null
+}
+export type TxKind = 'evidence' | 'custody' | 'incident' | 'intel' | 'intel_sharing'
+export type TxStatus = 'prepared' | 'submitted' | 'confirmed' | 'rejected' | 'failed'
+export interface ChainOverview {
+  available: boolean; problem: string | null; network: ChainNetwork | null; contracts_ready?: boolean; wallet: LinkedWallet | null; may_link: boolean; signs: string[]
+  totals: Record<TxKind | 'verified_evidence', number>
+}
+export interface WalletRequest { from: string; to: string; data: string; value: string; gas: string }
+export interface ChainTx {
+  id: string; kind: TxKind; kind_label: string; status: TxStatus; label: string; link: string; user: { id: string; name: string }; mine: boolean; from: string; to: string
+  contract_name: string; method: string; chain_id: number; tx_hash: string | null; block: number | null; time: string | null; gas_used: number | null; error: string | null
+  created_at: string; submitted_at: string | null; finished_at: string | null; records: { version: number; content_hash: string; key: string }[]; request?: WalletRequest | null
+}
+export interface ChainLookup {
+  tx_hash: string; from: string; to: string | null; contract_name: string | null; method: string | null; value_wei: string; nonce: number; input: string; chain_id: number; block: number | null
+  block_hash: string | null; gas_used: number | null; status: 'pending' | 'success' | 'failed'; time: string | null; confirmations: number; logs: number; from_platform: boolean; explorer_url: string | null
+}
+export interface ChainContract {
+  name: string; purpose: string; version: string; compiler: string | null; address: string | null; status: 'deployed' | 'missing'; tx: string | null; block: number | null; deployed_at: string | null
+  transactions: number | null; operations: { name: string; inputs: { name: string; type: string }[]; writes: boolean }[]
+}
+export interface TxBrief { id: string; status: TxStatus; tx_hash: string | null; block: number | null; time: string | null; user: string; user_id: string }
+export interface Signer { address: string; name: string | null }
+interface OnChain { available: boolean; problem: string | null }
+export interface ChainEvidence extends OnChain {
+  status: 'registered' | 'pending' | 'not_registered' | 'mismatch' | 'error'; registration: { sha256: string; at: number; by: Signer } | null; transaction: TxBrief | null; can_register: boolean
+  custody: { number: number | null; event_hash: string; type: string; by: Signer; at: number; previous: string | null }[]
+  events: Record<string, { type: string; recorded: boolean; transaction: TxBrief | null; can_sign: boolean }>
+}
+export interface ChainIncident extends OnChain {
+  status: 'verified' | 'tampered' | 'not_registered' | 'error'; changed: string[]; broken: number[]; pending: TxBrief | null; can_register: boolean; evidence: { id: string; reference: string }[]
+  versions: { version: number; hash: string; at: number; by: Signer; transaction: TxBrief | null; intact: boolean; status: string | null; severity: string | null; evidence: number | null }[]
+}
+export interface ChainIntel extends OnChain {
+  status: 'verified' | 'tampered' | 'not_registered' | 'error'; registration: { hash: string; at: number; by: Signer | null } | null; current_hash: string | null; transaction: TxBrief | null; can_register: boolean
+  sharing: { type: string; at: number; detail_hash: string }[]; events: { subject_id: string; version: number; type: string; at: string; text: string; transaction: TxBrief | null; can_record: boolean }[]
+}

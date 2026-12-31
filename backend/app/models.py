@@ -17,6 +17,7 @@ from sqlalchemy import (
     Text,
     TypeDecorator,
     UniqueConstraint,
+    text,
 )
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, relationship
 
@@ -136,6 +137,7 @@ class User(Base):
     org_id: Id = fk("organizations.id")
     org: Mapped[Organization] = relationship(lazy="joined")
     password_hash: Mapped[str] = mapped_column(String(255))
+    google_sub: Mapped[str | None] = mapped_column(String(255), unique=True, index=True)  # set at the first sign-in with Google
     active: Mapped[bool] = mapped_column(default=True)
     is_demo: Mapped[bool] = mapped_column(default=False)
     must_change_password: Mapped[bool] = mapped_column(default=False)
@@ -404,6 +406,9 @@ class EvidenceVerification(Base):
     computed_sha256: Mapped[str | None] = mapped_column(String(64))
     recorded_sha256: Mapped[str] = mapped_column(String(64))
     ledger_sha256: Mapped[str | None] = mapped_column(String(64))
+    registry_sha256: Mapped[str | None] = mapped_column(String(64))  # registered with an investigator's wallet
+    # verified, tampered, not_registered or error. Empty when no blockchain was asked.
+    outcome: Mapped[str | None] = mapped_column(String(20))
     result: Mapped[str] = mapped_column(String(20))
     explanation: Mapped[str]
     created_at: Mapped[datetime] = mapped_column(default=now, index=True)
@@ -719,3 +724,117 @@ class SystemSetting(Base):
     key: Mapped[str] = mapped_column(String(50), primary_key=True)
     value: Mapped[dict]
     updated_at: Mapped[datetime] = mapped_column(default=now, onupdate=now)
+
+
+# --- Wallets and transactions signed in MetaMask. The private keys never leave the wallet. ---
+
+
+class UserWallet(Base):
+    """An address whose owner proved control of it. That proves control of a key, not who the person is, so an
+    administrator approves it. Only then the smart contracts accept it."""
+
+    __tablename__ = "user_wallets"
+    __table_args__ = (
+        one_of("status", "pending", "approved", "revoked"),
+        # One wallet per person and one person per wallet. Withdrawn ones stay as history.
+        *(Index(f"uq_user_wallets_{column}", column, unique=True, sqlite_where=text("status <> 'revoked'"),
+                postgresql_where=text("status <> 'revoked'")) for column in ("user_id", "address")),
+    )
+    id: Id = pk()
+    user_id: Id = mapped_column(ForeignKey("users.id"))
+    user: Mapped[User] = relationship(foreign_keys=user_id, lazy="joined")
+    address: Mapped[str] = mapped_column(String(42))
+    status: Mapped[str] = mapped_column(String(10), default="pending")
+    roles: Mapped[list] = mapped_column(default=list)  # what the smart contract allows now. The worker keeps it right
+    access_tx: Mapped[str | None] = mapped_column(String(66))
+    funding_tx: Mapped[str | None] = mapped_column(String(66))
+    decided_by_id: Mapped[uuid.UUID | None] = fk("users.id")
+    decided_by: Mapped[User | None] = relationship(foreign_keys=decided_by_id, lazy="joined")
+    decided_at: Mapped[datetime | None]
+    created_at: Mapped[datetime] = mapped_column(default=now)
+
+
+class WalletChallenge(Base):
+    """A text to sign once, within a few minutes, to prove control of an address."""
+
+    __tablename__ = "wallet_challenges"
+    id: Id = pk()
+    user_id: Id = fk("users.id")
+    address: Mapped[str] = mapped_column(String(42))
+    message: Mapped[str]
+    expires_at: Mapped[datetime]
+    used_at: Mapped[datetime | None]
+
+
+class ChainContract(Base):
+    """A deployed smart contract. The network is named by its first block, so another network is never confused with it."""
+
+    __tablename__ = "chain_contracts"
+    __table_args__ = (UniqueConstraint("name", "network", "deployer"),)
+    id: Id = pk()
+    name: Mapped[str] = mapped_column(String(40))
+    version: Mapped[str] = mapped_column(String(10))
+    network: Mapped[str] = mapped_column(String(66))
+    deployer: Mapped[str] = mapped_column(String(42))
+    address: Mapped[str] = mapped_column(String(42))
+    tx: Mapped[str] = mapped_column(String(66))
+    block: Mapped[int] = mapped_column(BigInteger)
+    created_at: Mapped[datetime] = mapped_column(default=now)
+
+
+CHAIN_KINDS = ("evidence", "custody", "incident", "intel", "intel_sharing")
+
+
+class ChainTransaction(Base):
+    """A transaction that a person signs in their wallet. Only the server marks it as confirmed, from its receipt."""
+
+    __tablename__ = "chain_transactions"
+    __table_args__ = (
+        one_of("kind", *CHAIN_KINDS),
+        # rejected: never sent   failed: sent, but it did not succeed
+        one_of("status", "prepared", "submitted", "confirmed", "rejected", "failed"),
+    )
+    id: Id = pk()
+    kind: Mapped[str] = mapped_column(String(20))
+    status: Mapped[str] = mapped_column(String(10), default="prepared", index=True)
+    label: Mapped[str] = mapped_column(String(120))  # EV-2026-0001. Copied, because the transaction stays when a record goes
+    link: Mapped[str] = mapped_column(String(200))
+    user_id: Id = fk("users.id")
+    user: Mapped[User] = relationship(lazy="joined")
+    sender: Mapped[str] = mapped_column(String(42))
+    contract_name: Mapped[str] = mapped_column(String(40))
+    contract: Mapped[str] = mapped_column(String(42))
+    method: Mapped[str] = mapped_column(String(40))
+    data: Mapped[str]  # what the wallet is asked to sign, exactly
+    chain_id: Mapped[int] = mapped_column(BigInteger)
+    from_block: Mapped[int] = mapped_column(BigInteger)
+    tx_hash: Mapped[str | None] = mapped_column(String(66), unique=True)
+    block: Mapped[int | None] = mapped_column(BigInteger)
+    block_time: Mapped[datetime | None]
+    gas_used: Mapped[int | None] = mapped_column(BigInteger)
+    error: Mapped[str | None]
+    created_at: Mapped[datetime] = mapped_column(default=now, index=True)
+    submitted_at: Mapped[datetime | None]
+    finished_at: Mapped[datetime | None]
+    entries: Mapped[list["ChainEntry"]] = relationship(back_populates="transaction", cascade="all, delete-orphan", order_by="ChainEntry.position")
+
+
+class ChainEntry(Base):
+    """One record inside a transaction: which hash belongs to which item."""
+
+    __tablename__ = "chain_entries"
+    __table_args__ = (
+        # The same thing cannot be sent twice at the same time. A failed attempt frees its place.
+        Index("uq_chain_entries_active", "kind", "subject_id", "version", unique=True, sqlite_where=text("active"), postgresql_where=text("active")),
+    )
+    id: Id = pk()
+    transaction_id: Id = fk("chain_transactions.id", cascade=True)
+    transaction: Mapped[ChainTransaction] = relationship(back_populates="entries", lazy="joined")
+    position: Mapped[int] = mapped_column(default=0)
+    kind: Mapped[str] = mapped_column(String(20))
+    subject_id: Id = mapped_column(index=True)  # not a foreign key: the entry outlives the item
+    version: Mapped[int] = mapped_column(default=1)
+    chain_key: Mapped[str] = mapped_column(String(64))
+    content_hash: Mapped[str] = mapped_column(String(64), index=True)
+    snapshot: Mapped[dict | None]  # what was hashed, with its secret random value. Never leaves the database
+    active: Mapped[bool] = mapped_column(default=True)

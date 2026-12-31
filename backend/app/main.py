@@ -8,10 +8,12 @@ from sqlalchemy import text
 from sqlalchemy.exc import DBAPIError, IntegrityError
 
 from .audit import client_ip
+from .chain.contracts import NotReady
+from .chain.worker import worker
 from .config import settings
 from .db import read_session, upgrade_database, write_session
 from .ledger import LedgerUnavailable, get_ledger
-from .routers import admin, auth, dashboard, datalab, demo, evidence, feed, incidents, intel, investigations, rooms
+from .routers import admin, auth, chain, dashboard, datalab, demo, evidence, feed, incidents, intel, investigations, rooms
 from .seed import prepare
 from .services.custody import recorder
 from .services.feed import updater
@@ -27,9 +29,11 @@ async def lifespan(app: FastAPI):
     with write_session() as session:
         prepare(session)
     recorder.start()
+    worker.start()
     updater.start()
     yield
     updater.stop()
+    worker.stop()
     recorder.stop()
 
 
@@ -49,7 +53,7 @@ app = FastAPI(
 for router in (
     auth.router, dashboard.router, incidents.router, incidents.tasks_router, intel.router, evidence.router, evidence.custody_router,
     evidence.lab_router, investigations.router, rooms.router, feed.router, demo.twin_router, demo.router,
-    datalab.router, admin.router,
+    datalab.router, chain.router, chain.wallet_router, admin.router,
 ):
     app.include_router(router, dependencies=[Depends(auth.swagger_login)])
 
@@ -86,6 +90,11 @@ async def invalid(request: Request, error: RequestValidationError):
 async def conflict(request: Request, error: IntegrityError):
     logger.warning("%s %s conflicted", request.method, request.url.path)
     return JSONResponse({"detail": "This was changed by someone else at the same time. Reload and try again."}, 409)
+
+
+@app.exception_handler(NotReady)
+async def not_ready(request: Request, error: NotReady):
+    return JSONResponse({"detail": str(error)}, 503)
 
 
 @app.exception_handler(LedgerUnavailable)

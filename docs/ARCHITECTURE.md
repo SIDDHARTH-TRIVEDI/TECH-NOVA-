@@ -6,7 +6,9 @@ flowchart LR
   W --> A[FastAPI<br>one process]
   A --> P[(PostgreSQL<br>records)]
   A --> V[(Evidence vault<br>AES-256-GCM files)]
-  A -->|hashes only| L[Hyperledger Besu<br>EvidenceRegistry contract]
+  A -->|hashes only| L[Hyperledger Besu<br>4 validators, 6 contracts]
+  B -.->|asks for a signature| X[MetaMask]
+  X -->|signed transaction| L
   A -.->|optional| M[Gemini or Ollama]
 ```
 
@@ -16,7 +18,7 @@ Without Docker, SQLite replaces PostgreSQL and a signed development ledger repla
 |---|---|---|
 | Website | React, TypeScript, Vite, Tailwind CSS, Radix (shadcn/ui style), Framer Motion, Recharts, React Flow, Leaflet | `frontend/` |
 | API | FastAPI, SQLAlchemy, Alembic, Argon2id, JWT, `cryptography` | `backend/app/` |
-| Blockchain | Solidity contract on a permissioned Besu network (QBFT) | `contracts/`, `infra/besu/` |
+| Blockchain | Six Solidity contracts on a permissioned Besu network (QBFT, four validators) | `contracts/`, `infra/besu/` |
 | Block explorer (optional) | Blockscout 9.0.2 (GPL v3), read-only and without internet access | `infra/explorer/` |
 
 ## Backend
@@ -29,6 +31,7 @@ Without Docker, SQLite replaces PostgreSQL and a signed development ledger repla
 | `services/` | Correlation, early warning, custody, evidence, playbooks, digital twin, PDF reports, vulnerability feed, demo tests |
 | `ai/` | Indicator extraction, the rule engine, and optional AI models |
 | `datalab/` | SENTINEL DATA LAB: generator, scenarios, importer, live sources, data quality and the automated tests |
+| `chain/` | Wallet records: contracts, linked wallets, prepared transactions, and the worker that checks every receipt |
 | `ledger/` | One interface with two versions: `dev` and `besu` |
 | `crypto.py` | File encryption, hashing, and signing keys |
 | `out.py` | The shape of every JSON answer, including what is hidden from whom |
@@ -39,13 +42,14 @@ The menu hides what a role cannot use, but that is only for convenience. The API
 
 ## Data model
 
-The schema has 40 tables, created by the Alembic migrations in `backend/migrations/`. They run when the API starts.
+The schema has 45 tables, created by the Alembic migrations in `backend/migrations/`. They run when the API starts.
 
 - **People:** roles, organizations, users
 - **Incidents:** incidents, incident events, indicators, incident indicators, relationships, campaigns
 - **Response:** response plans, response tasks, emergency rooms, room members, room updates
 - **Intelligence:** analyses, shared intelligence, recipients, accesses, alerts, known vulnerabilities
 - **Evidence:** evidence, verifications, custody events, custody transfers, lab copies, development ledger blocks
+- **Blockchain:** wallets, wallet challenges, deployed contracts, transactions, and the snapshots behind each hash
 - **Investigations:** investigations, members, linked incidents, notes, forensic reports
 - **System:** notifications, audit logs, twin runs, demo test runs, settings
 - **Data Lab:** datasets, dataset indicators, imported rows, automated test runs. Organizations, incidents, investigations and evidence made by the Data Lab name their dataset, so exactly those can be removed
@@ -66,6 +70,13 @@ Every incident has an origin: `demo`, `live`, `simulation`, `test`, `synthetic`,
 3. The file's hash and each event's hash are recorded on the ledger. Besu needs a few seconds, so this happens in the background and is repeated until it succeeds. Until then the app says "Waiting for ledger".
 4. A verification decrypts the stored file, hashes it again, and compares it with both the database and the ledger.
 
+### A wallet record
+1. The website asks the API to prepare it. The API checks the role, the wallet and duplicates, and tries the call on the node.
+2. MetaMask shows the transaction. The person approves or declines it.
+3. The website reports only the transaction hash. It cannot mark anything as confirmed.
+4. The worker reads the receipt and compares sender, contract, input and event with what was prepared, then reads the value back from the contract. Only then the status is confirmed.
+5. If a report gets lost, the worker finds the transaction on the blockchain by itself.
+
 ### An analysis
 1. The rule engine always runs. It returns findings, each with the text that caused it.
 2. If an AI model is configured, it adds an opinion that is checked against a fixed format. It cannot lower the score or add indicators. When the rules find little in a message, link, address or hash, it cannot raise the score above medium (40), and the page says that the two disagree.
@@ -81,6 +92,7 @@ The guides are in [data-lab/](data-lab/DATA_GENERATOR_GUIDE.md).
 
 ## Design decisions
 
+- **Two records instead of one.** The automatic record works for everybody, also without a wallet. The wallet record adds a signature that the platform cannot make.
 - **Only hashes go on the blockchain.** Files and personal data can never be removed from a chain, so they never go there.
 - **One API process.** Rate limits and blockchain transaction numbers are kept in memory. Running several copies needs a shared store, such as Redis, and one dedicated recorder.
 - **Local encrypted storage instead of MinIO.** The files are already encrypted by the application, so object storage would add a service without adding protection for a prototype.

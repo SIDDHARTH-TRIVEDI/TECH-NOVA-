@@ -2,6 +2,7 @@ import { Ban, Eye, Plus, Share2 } from 'lucide-react'
 import { useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { Category, CopyText, OriginBadge, SeverityBadge, TlpBadge, useToast, When } from '../components/bits'
+import { IntelRegistration } from '../components/chain'
 import { Badge, Button, Check, Dialog, Empty, ErrorNote, Facts, FormDialog, Input, Loaded, Note, PageHeader, Select, Tabs, TextArea } from '../components/ui'
 import { ApiError, change, useAction, useApi } from '../lib/api'
 import { useMe } from '../lib/auth'
@@ -63,6 +64,7 @@ function Item({ id, onClose }: { id: string; onClose: () => void }) {
           <p className="text-sm leading-relaxed whitespace-pre-line">{item.summary}</p>
           {item.indicators.length > 0 && <div><h3 className="mb-2 text-[13px] font-medium">Indicators</h3><ul className="grid gap-2">{item.indicators.map((i) => <li key={i.value} className="flex items-start gap-3 text-sm"><Badge className="w-28 shrink-0 justify-center">{INDICATORS[i.type]}</Badge><CopyText value={i.value} label="indicator">{defang(i.value)}</CopyText></li>)}</ul></div>}
           <Facts items={[['From', item.org.name], ['Shared', formatTime(item.created_at)], ['Recipients', item.scope === 'all' ? 'All member organizations' : 'Chosen organizations'], ['Details removed before sharing', item.redactions]]} />
+          <IntelRegistration id={item.id} hidden={!!item.hide_source} />
           {item.recipients && item.recipients.length > 0 && <div><h3 className="mb-2 text-[13px] font-medium">Recipients</h3><ul className="grid gap-2">{item.recipients.map((r) => <li key={r.org.id} className="flex items-center justify-between gap-3 text-sm"><span>{r.org.name}</span>{r.revoked_at ? <Badge>Ended <When at={r.revoked_at} /></Badge> : mine && !item.revoked_at && <Button size="sm" variant="ghost" disabled={busy} onClick={() => void revoke(r.org)}>End access</Button>}</li>)}</ul></div>}
           {item.accesses && <div><h3 className="mb-2 text-[13px] font-medium">Who opened it</h3>{item.accesses.length ? <ul className="grid gap-1.5 text-sm text-muted">{item.accesses.map((a, i) => <li key={i} className="flex justify-between gap-3"><span>{a.user.name}, {a.user.org}</span><When at={a.created_at} /></li>)}</ul> : <p className="text-sm text-muted">Nobody outside your organization has opened it yet.</p>}</div>}
           <ErrorNote error={error} />

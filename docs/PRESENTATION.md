@@ -27,19 +27,31 @@ The quickest way is **Data Lab > Judge Mode**, which leads through one case step
 
 If you have little time, show the graph, the tamper lab and the test centre.
 
+## Optional: MetaMask (two minutes)
+
+Before the audience arrives, set up MetaMask for the police account as described in [BLOCKCHAIN.md](BLOCKCHAIN.md), and start the explorer.
+
+1. **Evidence Vault > Add evidence** with `docs/wallet-test-data/evidence-original.csv`. Confirm in MetaMask. "The investigator signs with their own key. We never see it."
+2. Select the transaction, then **Open in the block explorer**. "This is an independent program. It reads the same blockchain."
+3. **Verify the original**: VERIFIED. **Check a file you have** with `evidence-changed.csv`: TAMPERED. "Two letters are different."
+
 ## Likely questions
+
+**Why MetaMask, if the platform records everything anyway?** The platform could sign its own records wrongly. It cannot sign with a key that only the investigator has.
+
+**Is this real money?** No. It is a private network. Its ETH has no value and transactions are free.
 
 **Is this connected to CERT-In or the police?** No. It is a prototype with fictional data.
 
 **Is it really AI?** By default it is a transparent rule engine, and the app says so. A Gemini or local Ollama model can add an opinion, which is always labelled.
 
-**Why a blockchain?** A database administrator can change a database. Organizations that each run a validator can detect such a change together. The demo has one validator, so it shows the method but not yet that protection.
+**Why a blockchain?** A database administrator can change a database. Organizations that each run a validator can detect such a change together. The demo has four validators on one computer. One can fail, but they do not belong to different organizations yet, so it shows the method and not the full protection.
 
 **Is the evidence admissible in court?** That is a legal decision. The platform shows that a file has not changed since it was recorded. It cannot show that the file was genuine when it was collected.
 
 **What happens when the blockchain is offline?** Evidence is still accepted and marked "Waiting for ledger". Checks say "Not confirmed" instead of passing.
 
-**What would you build next?** Validators at several organizations, signing keys held by each person, malware scanning of uploads, and exchange in the STIX/TAXII standards.
+**What would you build next?** Validators at several organizations, hardware wallets for every investigator, malware scanning of uploads, and exchange in the STIX/TAXII standards.
 
 ## If something fails
 

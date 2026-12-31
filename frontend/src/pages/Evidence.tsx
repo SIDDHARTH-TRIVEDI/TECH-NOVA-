@@ -2,15 +2,18 @@ import { FileLock2, Search, Upload } from 'lucide-react'
 import { useState } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { HashStrip, IntegrityBadge, LedgerBadge, OriginBadge, useToast } from '../components/bits'
-import { Button, Empty, FormDialog, Input, Loaded, Note, PageHeader, Select, TextArea } from '../components/ui'
+import { Button, Check, Empty, FormDialog, Input, Loaded, Note, PageHeader, Select, TextArea } from '../components/ui'
 import { change, query, useApi } from '../lib/api'
 import { useMe } from '../lib/auth'
+import { useWallet } from '../lib/wallet'
 import { fileKind, formatSize, localInput, shortHash } from '../lib/format'
 import type { Evidence as Item, Investigation, SystemInfo } from '../lib/types'
 
 export function UploadDialog({ investigation, onClose }: { investigation?: string; onClose: () => void }) {
   const navigate = useNavigate()
   const toast = useToast()
+  const { ready } = useWallet()
+  const me = useMe()
   const { data: cases } = useApi<Investigation[]>('/investigations')
   const { data: system } = useApi<SystemInfo>('/settings')
   const open = cases?.filter((c) => c.status !== 'closed')
@@ -19,15 +22,18 @@ export function UploadDialog({ investigation, onClose }: { investigation?: strin
   return (
     <FormDialog open onClose={onClose} title="Add evidence" submit="Encrypt and register" description="The file is hashed, encrypted and signed for by you. You become its first custodian."
       onSubmit={async (data) => {
+        const register = !!data.get('register')
+        data.delete('register')
         data.set('collected_at', new Date(String(data.get('collected_at'))).toISOString())
         const item = await change<Item>('POST', '/evidence', data)
         toast(`${item.reference} was registered`)
-        navigate(`/app/evidence/${item.id}`)
+        navigate(`/app/evidence/${item.id}${ready && register ? '?register=1' : ''}`)
       }}>
       <Input label="File" name="file" type="file" required hint={`Up to ${system.general.max_upload_mb} MB. Documents, images, logs, email, archives, audio, video and disk or network captures.`} className="[&_input]:file:mr-3 [&_input]:file:rounded-md [&_input]:file:border-0 [&_input]:file:bg-raised [&_input]:file:px-3 [&_input]:file:py-1 [&_input]:file:text-ink" />
       <Select label="Investigation" name="investigation_id" defaultValue={investigation} options={Object.fromEntries(open.map((c) => [c.id, `${c.reference}: ${c.title}`]))} />
       <TextArea label="Description" name="description" rows={2} required placeholder="Mail server log for the night of the attack" />
       <div className="grid gap-4 sm:grid-cols-2"><Input label="Collected from" name="source" maxLength={200} placeholder="Mail gateway, server room 2" /><Input label="Collected at" name="collected_at" type="datetime-local" required defaultValue={localInput()} /></div>
+      {me.can('chain.evidence') && <Check name="register" defaultChecked={ready} disabled={!ready} label="Also register it with my MetaMask wallet" hint={ready ? 'MetaMask opens after the upload. It costs nothing.' : 'First set up your wallet on the page Blockchain & Wallet. You can also register later.'} />}
       <Note tone="medium">A hash proves the file has not changed since this moment. It cannot prove that the file was genuine before.</Note>
     </FormDialog>
   )

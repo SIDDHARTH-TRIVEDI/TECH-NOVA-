@@ -6,7 +6,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 PUBLIC = {"/api/auth/login", "/api/auth/token", "/api/auth/logout", "/api/auth/demo-accounts", "/api/auth/site", "/api/auth/setup",
-          "/api/vulnerabilities/latest", "/api/health"}
+          "/api/auth/google", "/api/auth/google/callback", "/api/vulnerabilities/latest", "/api/health"}
 
 
 def test_every_route_needs_a_session(app):
@@ -139,7 +139,7 @@ def test_legal_reviewers_only_read(case, upload, police, legal, forensic):
 
 
 def test_user_management(app, admin):
-    orgs = {o["kind"]: o["id"] for o in admin.get("/api/organizations").json()}
+    orgs = {o["kind"]: o["id"] for o in admin.get("/api/organizations").json() if not o["generated"]}
     email = f"{uuid.uuid4().hex[:8]}@bank.test"
     body = {"email": email, "full_name": "New Person", "role": "org_officer", "org_id": orgs["bank"], "password": "temporary password"}
     assert admin.post("/api/users", json=body | {"password": "short"}).status_code == 422

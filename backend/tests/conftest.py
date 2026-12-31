@@ -43,9 +43,12 @@ def app():
         _postgres(f"create database sentinel_test_{WORKER}")
     from fastapi.testclient import TestClient
 
+    from app.config import settings
     from app.db import engine
     from app.main import app
 
+    settings.google_client_id = settings.google_client_secret = ""  # whatever .env says
+    settings.site_url = "http://localhost:8080"
     with TestClient(app):
         yield app
     engine.dispose()

@@ -67,6 +67,21 @@ def create(
     return evidence
 
 
+def _registry_hash(session: Session, evidence: Evidence) -> tuple[str | None, bool]:
+    """The hash registered with a wallet, read from the smart contract, and whether it could not be read."""
+    if not get_ledger().is_blockchain:
+        return None, False
+    from ..chain import contracts
+
+    try:
+        sha256, _, at = contracts.read(session, contracts.EVIDENCE, "getEvidence", custody.evidence_key(evidence.id))
+    except contracts.NotReady:  # not deployed yet, so nothing can be registered there
+        return None, False
+    except LedgerUnavailable:
+        return None, True
+    return (sha256.hex() if at else None), False
+
+
 def verify(session: Session, evidence: Evidence, user: User, submitted: tuple[str, str] | None = None) -> EvidenceVerification:
     """Compare a file with the hash recorded at intake: the stored original, or a file someone submitted."""
     custody.settle(session, evidence)
@@ -86,6 +101,8 @@ def verify(session: Session, evidence: Evidence, user: User, submitted: tuple[st
             on_ledger = record.sha256 if record else None
         except LedgerUnavailable:
             offline = True
+    in_registry, registry_offline = _registry_hash(session, evidence)
+    offline = offline or registry_offline
 
     if computed != evidence.sha256:
         result = "fail"
@@ -93,7 +110,10 @@ def verify(session: Session, evidence: Evidence, user: User, submitted: tuple[st
     elif on_ledger and on_ledger != computed:
         result = "fail"
         explanation = "The file matches the database but not the ledger, so the database record may have been changed."
-    elif on_ledger is None:
+    elif in_registry and in_registry != computed:
+        result = "fail"
+        explanation = "The file matches the database but not the hash that an investigator registered with their wallet."
+    elif on_ledger is None and in_registry is None:
         result = "unconfirmed"
         explanation = "The file matches the database record. " + (
             "The ledger could not be reached to confirm it." if offline else "The ledger has not confirmed this record yet."
@@ -101,10 +121,14 @@ def verify(session: Session, evidence: Evidence, user: User, submitted: tuple[st
     else:
         result = "pass"
         explanation = "The file is identical to the one originally recorded. The database and ledger agree."
+    outcome_on_chain = None
+    if get_ledger().is_blockchain:  # a word about the blockchain only where one was asked
+        outcome_on_chain = {"fail": "tampered", "pass": "verified"}.get(result, "error" if offline else "not_registered")
 
     verification = EvidenceVerification(
         evidence_id=evidence.id, user=user, method="submitted" if submitted else "stored", submitted_name=name[:200],
         computed_sha256=computed, recorded_sha256=evidence.sha256, ledger_sha256=on_ledger, result=result,
+        registry_sha256=in_registry, outcome=outcome_on_chain,
         explanation=explanation, created_at=now(),
     )
     session.add(verification)

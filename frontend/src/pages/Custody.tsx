@@ -7,16 +7,17 @@ import { Button, Card, Empty, ErrorNote, Input, LinkButton, Loaded, Note, PageHe
 import { change, useAction, useApi } from '../lib/api'
 import { useMe } from '../lib/auth'
 import { formatTime, words } from '../lib/format'
-import type { CustodyEvent, Evidence, EvidenceDetail, SystemInfo, Transfer } from '../lib/types'
+import type { ChainEvidence, CustodyEvent, Evidence, EvidenceDetail, SystemInfo, Transfer } from '../lib/types'
 
 function Chain({ items }: { items: Evidence[] }) {
   const [params, setParams] = useSearchParams()
   const chosen = params.get('evidence') ?? items[0].id
   const request = useApi<EvidenceDetail>(`/evidence/${chosen}`, 5_000)
+  const chain = useApi<ChainEvidence>(`/chain/evidence/${chosen}`, 10_000).data
   return (
     <Card>
       <div className="mb-6 flex flex-wrap items-end gap-3"><Select label="Evidence" className="min-w-0 flex-1 basis-72" value={chosen} onChange={(e) => setParams({ evidence: e.target.value }, { replace: true })} options={Object.fromEntries(items.map((e) => [e.id, `${e.reference}: ${e.filename}`]))} /><LinkButton to={`/app/evidence/${chosen}`}>Open evidence</LinkButton></div>
-      <Loaded request={request}>{(e) => <><div className="mb-7"><CustodyCheck check={e.custody_check} /></div><CustodyTimeline key={e.id} events={e.custody} /></>}</Loaded>
+      <Loaded request={request}>{(e) => <><div className="mb-7"><CustodyCheck check={e.custody_check} /></div><CustodyTimeline key={e.id} events={e.custody} chain={chain} /></>}</Loaded>
     </Card>
   )
 }

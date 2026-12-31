@@ -24,6 +24,11 @@ class Settings(BaseSettings):
     session_hours: int = 8
     cookie_secure: bool = False  # set to true when served over HTTPS
 
+    # Sign in with Google. Without both values the button does not appear.
+    google_client_id: str = ""
+    google_client_secret: str = ""
+    site_url: str = "http://localhost:8080"  # where people open the website. Google sends them back to this address
+
     # Fictional records and public demo accounts. Off means real records only.
     demo_mode: bool = False
     threat_feed: bool = True  # downloads the public CISA vulnerability catalogue
@@ -34,6 +39,15 @@ class Settings(BaseSettings):
     ledger_mode: Literal["dev", "besu"] = "dev"
     besu_url: str = "http://127.0.0.1:8545"
     besu_signer_key: str = ""
+
+    # What MetaMask and the website are told about the network. The chain ID is always read from the running node.
+    chain_name: str = "Sentinel Core Besu Testnet"
+    chain_currency: str = "ETH"
+    wallet_rpc_url: str = "http://localhost:8555"  # the node as the browser reaches it, not the server
+    wallet_ws_url: str = "ws://localhost:8556"
+    explorer_url: str = "http://localhost:8083"  # empty: no links to an explorer
+    explorer_check_url: str = ""  # the same explorer as the server reaches it. Links appear only while it answers
+    wallet_test_eth: float = 1.0  # sent to a wallet when it is approved. It has no value outside this network
 
     ai_provider: Literal["local", "gemini", "ollama"] = "local"
     gemini_api_key: str = ""

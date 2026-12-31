@@ -13,7 +13,7 @@ It starts **empty, with real data only**: records come from the people who use i
 
 ### With Docker (full setup, with the blockchain)
 
-You need Docker with Compose, and about 3 GB of free memory. On Debian, see [docs/DEBIAN.md](docs/DEBIAN.md).
+You need Docker with Compose, and about 4 GB of free memory. On Debian, see [docs/DEBIAN.md](docs/DEBIAN.md).
 
 ```bash
 sh scripts/setup.sh              # Windows: powershell -ExecutionPolicy Bypass -File scripts\setup.ps1
@@ -91,6 +91,7 @@ More accounts for other organizations: `hospital`, `campus`, `retail`, `power`, 
 | AI Incident Response Copilot | Incident Response Copilot | Builds a response plan with tasks people assign and finish |
 | Digital Evidence Vault | Evidence Vault | Encrypts, hashes and registers every file |
 | Blockchain Chain of Custody | Chain of Custody | Signed, linked events recorded on Hyperledger Besu |
+| Blockchain & Wallet | Blockchain & Wallet | People sign evidence, custody events, incidents and threat reports with their own MetaMask wallet |
 | Evidence Tamper Detection Simulator | Tamper Detection Lab | Change one byte in a copy and see the check fail |
 | Evidence Investigation Room | Forensic Investigation Room | Cases, teams, notes and signed forensic reports |
 | Cyber Attack Digital Twin | Attack Digital Twin | Plays a simulated phishing attack, with and without defences |
@@ -111,16 +112,36 @@ More accounts for other organizations: `hospital`, `campus`, `retail`, `power`, 
 
 Run `docker compose up -d` after a change.
 
+## Sign in with Google (optional)
+
+People can sign in with their own Google account instead of a password. It costs nothing. Until you set it up, the button does not appear.
+
+1. Open the [Personal mode page](https://console.cloud.google.com/auth/overview/personal) of the Google Cloud Console. In this mode only your own Google account can sign in, and that cannot be changed later. For a team, use [Get started](https://console.cloud.google.com/auth/overview) with the audience **External**, then **Clients > Create client**.
+2. Choose **Web application** and add this authorized redirect URI: `http://localhost:8080/api/auth/google/callback`
+3. Copy the client ID and the client secret. Google shows the secret only once.
+4. Put both in `.env`, as `GOOGLE_CLIENT_ID=` and `GOOGLE_CLIENT_SECRET=`, and run `docker compose up -d --wait`.
+5. Sign in as the administrator, open **Organizations > Add person**, and enter the Google address and a role. Leave the password empty.
+6. Sign out and choose **Sign in with Google**.
+
+Google only confirms who somebody is. Nobody gets in without an account that an administrator created. If people open the site at another address, set `SITE_URL` in `.env` and use that address in step 2. `redirect_uri_mismatch` means that the two differ.
+
+## MetaMask (optional)
+
+People can sign evidence hashes, custody events, incidents and threat reports with their own [MetaMask](https://metamask.io) wallet. Open **Blockchain & Wallet** and follow the four steps. It costs nothing. [docs/BLOCKCHAIN.md](docs/BLOCKCHAIN.md) explains the setup, the smart contracts and the test plan.
+
+**Do you have an installation from before this function?** Run `scripts/upgrade-network` once. It keeps every record.
+
 ## Block explorer (optional)
 
-[Blockscout](https://github.com/blockscout/blockscout), an independent program, shows the blocks, transactions and contract of the private Besu network at <http://localhost:8083>. It only reads the blockchain, has a database of its own and needs about 0.8 GB of memory.
+[Blockscout](https://github.com/blockscout/blockscout), an independent program, shows the blocks, transactions and contracts of the private Besu network at <http://localhost:8083>. It only reads the blockchain, has a database of its own and needs about 0.8 GB of memory.
 
 ```
 docker compose --profile explorer up -d --wait explorer
+npm --prefix contracts ci
 node contracts/verify.mjs
 ```
 
-The first command downloads about 0.5 GB once. The second is needed once per network and after new contracts: Blockscout compiles `EvidenceRegistry.sol` and compares it with the contract on the blockchain. After that, everything works without internet.
+The first command downloads about 0.5 GB once. The other two are needed once per network and after new contracts: Blockscout compiles the source code of all contracts and compares it with the blockchain. After that, everything works without internet.
 
 To compare a record, open an evidence item, select **Show proof** next to a custody event and copy the transaction. Paste it into the search field of the explorer and select **View details**: `sha256Hash` is the hash of that event. In the evidence step of Judge Mode, the transaction belongs to the file, and `sha256Hash` is the SHA-256 of the file. Balances and contract code always show the current state, also for old blocks.
 
@@ -132,10 +153,11 @@ To compare a record, open an evidence item, select **Show proof** next to a cust
 | Problem | Solution |
 |---|---|
 | `run scripts/setup first` | `.env` is missing. Run the setup script. |
-| A port is already in use | Set `WEB_PORT`, `POSTGRES_PORT`, `BESU_PORT` or `EXPLORER_PORT` in `.env`. |
+| A port is already in use | Set `WEB_PORT`, `POSTGRES_PORT`, `BESU_PORT`, `BESU_WS_PORT` or `EXPLORER_PORT` in `.env`. |
 | The API cannot sign in to PostgreSQL | `.env` was created again, but the database still has the old password. Restore the old `.env`. For demo data only, `docker compose down -v` **deletes everything** and starts fresh. |
 | "Waiting for ledger" does not go away | Check `docker compose ps besu` and `docker compose logs besu`. Records are kept and sent once Besu is back. |
 | `docker compose down` says "Resource is still in use" | The block explorer is running. Use `docker compose --profile explorer down`. |
+| "The sign-in with Google did not work" | `docker compose logs api` shows the reason. `invalid_client` means that the client ID or secret in `.env` is wrong. |
 | "Too many attempts" at sign-in | Wait a few minutes. Failed sign-ins are limited. |
 | Evidence cannot be opened | `MASTER_KEY` is different from the one used when the file was added. |
 | Windows blocks the script | Use the full command above, with `-ExecutionPolicy Bypass`. |
@@ -149,6 +171,7 @@ To compare a record, open an evidence item, select **Show proof** next to a cust
 
 - [Architecture](docs/ARCHITECTURE.md): parts, data model and main flows
 - [Security and limits](docs/SECURITY.md): what the platform proves, and what it does not
+- [Blockchain and MetaMask](docs/BLOCKCHAIN.md): the Besu network, wallets, smart contracts and the test plan
 - [API](docs/API.md): all endpoints
 - [Testing](docs/TESTING.md): automated tests and a manual end-to-end check
 - Data Lab: [generator](docs/data-lab/DATA_GENERATOR_GUIDE.md), [scenarios](docs/data-lab/SCENARIO_GUIDE.md), [dataset format and import](docs/data-lab/DATASET_FORMAT.md), [tests](docs/data-lab/TESTING_GUIDE.md) and [judge demonstration](docs/data-lab/JUDGE_DEMO_GUIDE.md)

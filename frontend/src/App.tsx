@@ -36,6 +36,9 @@ const LabImport = page(() => import('./pages/datalab/Import'), 'Import')
 const LabTestCentre = page(() => import('./pages/datalab/TestCentre'), 'TestCentre')
 const LabJudge = page(() => import('./pages/datalab/Judge'), 'Judge')
 const LabDatasetPage = page(() => import('./pages/datalab/DatasetPage'), 'DatasetPage')
+const Blockchain = page(() => import('./pages/Blockchain'), 'Blockchain')
+const Transactions = page(() => import('./pages/Blockchain'), 'Transactions')
+const Contracts = page(() => import('./pages/Blockchain'), 'Contracts')
 const Organizations = page(() => import('./pages/Organizations'), 'Organizations')
 const Audit = page(() => import('./pages/Audit'), 'Audit')
 const Settings = page(() => import('./pages/Settings'), 'Settings')
@@ -103,6 +106,9 @@ export function App() {
           <Route path="data-lab/tests" element={<LabTestCentre />} />
           <Route path="data-lab/judge" element={<LabJudge />} />
           <Route path="data-lab/datasets/:id" element={<LabDatasetPage />} />
+          <Route path="blockchain" element={<Blockchain />} />
+          <Route path="blockchain/transactions" element={<Transactions />} />
+          <Route path="blockchain/contracts" element={<Contracts />} />
           <Route path="organizations" element={<Organizations />} />
           <Route path="audit" element={<Audit />} />
           <Route path="settings" element={<Settings />} />

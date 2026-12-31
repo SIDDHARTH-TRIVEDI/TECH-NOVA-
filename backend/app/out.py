@@ -88,7 +88,8 @@ def evidence(e: Evidence) -> dict:
 def verification(v: EvidenceVerification) -> dict:
     return {
         "id": v.id, "method": v.method, "submitted_name": v.submitted_name, "computed_sha256": v.computed_sha256,
-        "recorded_sha256": v.recorded_sha256, "ledger_sha256": v.ledger_sha256, "result": v.result,
+        "recorded_sha256": v.recorded_sha256, "ledger_sha256": v.ledger_sha256, "registry_sha256": v.registry_sha256,
+        "outcome": v.outcome, "result": v.result,
         "explanation": v.explanation, "user": person(v.user), "created_at": v.created_at,
     }
 

@@ -1,0 +1,9 @@
+# SYNTHETIC TEST DATA. Invented for SENTINEL CORE. Nothing in this file happened.
+# Addresses come from the ranges reserved for documentation (RFC 5737), names end in .example.
+time,source,destination,event,detail
+2027-01-05T09:14:02,203.0.113.24,mail.bank.example,mail_received,subject="Verify your account"
+2027-01-05T09:15:40,192.0.2.17,kyc-check.example,link_opened,user=test-user-01
+2027-01-05T09:16:05,192.0.2.17,kyc-check.example,form_sent,bytes=412
+2027-01-05T09:21:33,203.0.113.24,vpn.bank.example,login_failed,user=test-user-01
+2027-01-05T09:21:51,203.0.113.24,vpn.bank.example,login_no,user=test-user-01
+2027-01-05T09:30:10,192.0.2.5,vpn.bank.example,session_closed,by=security-team

@@ -12,12 +12,14 @@ The API describes itself at <http://localhost:8080/api/docs> (or <http://127.0.0
 | Method | Address | Purpose |
 |---|---|---|
 | POST | `/api/auth/login` | Login |
+| GET | `/api/auth/google` | Sign in with Google: sends the browser to Google |
+| GET | `/api/auth/google/callback` | Sign in with Google: the browser returns here |
 | POST | `/api/auth/token` | Sign in for the API documentation page |
 | POST | `/api/auth/logout` | Logout |
 | GET | `/api/auth/me` | Me |
 | POST | `/api/auth/password` | Change Password |
 | POST | `/api/auth/onboarded` | Finish Onboarding |
-| GET | `/api/auth/site` | What the public pages need to know: demo mode, and whether the first setup is open |
+| GET | `/api/auth/site` | What the public pages need to know: demo mode, whether the first setup is open, and the address for Google sign-in |
 | POST | `/api/auth/setup` | Create the first administrator. Works once, on an empty system |
 | GET | `/api/auth/demo-accounts` | Demo sign-ins. Empty unless DEMO_MODE is on |
 
@@ -92,6 +94,32 @@ The API describes itself at <http://localhost:8080/api/docs> (or <http://127.0.0
 | GET | `/api/custody/transfers` | Transfers you sent or received |
 | POST | `/api/custody/transfers/{transfer_id}` | Decide |
 | GET | `/api/custody/events` | Latest custody events you can see |
+
+## Blockchain and wallets
+
+Every `prepare` address answers with the transaction for the wallet, or with a clear reason why it is not possible. Only the server sets a transaction to confirmed.
+
+| Method | Address | Purpose |
+|---|---|---|
+| GET | `/api/chain` | The network, your wallet and the totals |
+| GET | `/api/chain/contracts` | Addresses, versions and functions of the smart contracts |
+| GET | `/api/chain/transactions` | Your transactions. Administrators see all of them |
+| GET | `/api/chain/transactions/{tx_id}` | Read Transaction |
+| GET | `/api/chain/lookup/{tx_hash}` | Any transaction, read from the blockchain now |
+| POST | `/api/chain/transactions/{tx_id}/submitted` | The wallet sent it. The server checks what really happened |
+| POST | `/api/chain/transactions/{tx_id}/not-sent` | The wallet did not send it, for example because it was declined |
+| GET | `/api/chain/evidence/{evidence_id}` | Registration and signed custody events of evidence, read from the contracts |
+| POST | `/api/chain/evidence/{evidence_id}/prepare` | Prepare the registration of an evidence hash |
+| POST | `/api/chain/evidence/{evidence_id}/custody/prepare` | Prepare signing your own custody events |
+| GET | `/api/chain/incidents/{incident_id}` | Registered versions of an incident, checked against the contract |
+| POST | `/api/chain/incidents/{incident_id}/prepare` | Prepare the registration of an incident, or of its newest version |
+| GET | `/api/chain/intel/{intel_id}` | Whether a threat report is still the registered one, and how it was shared |
+| POST | `/api/chain/intel/{intel_id}/prepare` | Prepare the registration of a threat report |
+| POST | `/api/chain/intel/{intel_id}/sharing/prepare` | Prepare recording that a report was shared, or that access ended |
+| POST | `/api/wallets/challenge` | A text to sign, to prove that you control a wallet |
+| GET | `/api/wallets` | All linked wallets |
+| POST | `/api/wallets` | Link the wallet that signed the text. An administrator has to approve it |
+| POST | `/api/wallets/{wallet_id}/{decision}` | Approve, reject or remove a wallet |
 
 ## Tamper detection lab
 

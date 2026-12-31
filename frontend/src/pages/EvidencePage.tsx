@@ -1,13 +1,14 @@
 import { ArrowRightLeft, Download, Eye, FileCheck2, ShieldCheck } from 'lucide-react'
 import { useEffect, useState, type ChangeEvent } from 'react'
-import { Link, useParams } from 'react-router-dom'
+import { Link, useParams, useSearchParams } from 'react-router-dom'
 import { CopyText, HashStrip, IntegrityBadge, LedgerBadge, OriginBadge, useToast, When } from '../components/bits'
+import { CustodySigning, EvidenceRegistration, OutcomeBadge } from '../components/chain'
 import { CustodyCheck, CustodyTimeline, VerificationResult } from '../components/custody'
 import { Badge, Button, buttonStyle, Card, cn, Dialog, Empty, ErrorNote, Facts, FormDialog, Loaded, Note, PageHeader, Select, TextArea } from '../components/ui'
 import { change, download, useAction, useApi } from '../lib/api'
 import { useMe } from '../lib/auth'
 import { fileKind, formatSize, formatTime } from '../lib/format'
-import type { EvidenceDetail, Verification } from '../lib/types'
+import type { ChainEvidence, EvidenceDetail, Verification } from '../lib/types'
 
 const MEDIA: Record<string, string> = { png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg', gif: 'image/gif', webp: 'image/webp', pdf: 'application/pdf', mp4: 'video/mp4', webm: 'video/webm', mp3: 'audio/mpeg', wav: 'audio/wav' }
 const TEXT = ['txt', 'log', 'csv', 'json', 'eml', 'xml', 'md', 'html', 'yml', 'yaml', 'ini', 'conf']
@@ -39,6 +40,10 @@ export function EvidencePage() {
   const me = useMe()
   const toast = useToast()
   const request = useApi<EvidenceDetail>(`/evidence/${id}`, 5_000)
+  const chain = useApi<ChainEvidence>(`/chain/evidence/${id}`, 10_000).data
+  const [params, setParams] = useSearchParams()
+  const [auto] = useState(params.get('register') === '1') // straight from the upload form
+  useEffect(() => { if (params.has('register')) setParams({}, { replace: true }) }, [params, setParams]) // a reload does not ask again
   const verify = useAction()
   const file = useAction()
   const decision = useAction()
@@ -73,11 +78,12 @@ export function EvidencePage() {
                 <p className="mt-2 text-[13px] text-faint">A file you check is only hashed. It is not stored.</p>
                 <ErrorNote error={verify.error} className="mt-4" />{result && <div className="mt-5"><VerificationResult key={result.id} result={result} /></div>}
               </Card>
+              <EvidenceRegistration id={id!} state={chain} auto={auto} />
               <Card title="Record"><Facts items={[['Reference', <span key="r" className="font-mono">{e.reference}</span>], ['Type', `${fileKind(e.kind)}, ${formatSize(e.size)}`], ['Current custodian', `${e.custodian.name}, ${e.custodian.org}`], ['Added by', `${e.uploader.name}, ${e.uploader.org}`], ['Collected from', e.source || 'Not recorded'], ['Collected at', formatTime(e.collected_at)], ['Registered', formatTime(e.created_at)], ['Last verified', e.last_verified_at ? formatTime(e.last_verified_at) : 'Never'], ['Investigation', e.investigation ? <Link key="i" to={`/app/investigations/${e.investigation.id}`} className="text-cyan hover:underline">{e.investigation.reference}: {e.investigation.title}</Link> : 'Integrity lab'], ['Encryption', 'AES-256-GCM']]} /></Card>
-              <Card title="Past checks">{e.verifications.length ? <ul className="grid gap-3">{e.verifications.slice(0, 10).map((v) => <li key={v.id} className="flex items-start gap-3 text-sm"><Badge tone={v.result === 'pass' ? 'signal' : v.result === 'fail' ? 'critical' : 'medium'} className="w-24 justify-center">{v.result === 'pass' ? 'Passed' : v.result === 'fail' ? 'Mismatch' : 'Unconfirmed'}</Badge><span className="min-w-0 flex-1 text-muted">{v.submitted_name || 'Stored original'}<span className="block text-[13px] text-faint">{v.user.name}, <When at={v.created_at} /></span></span></li>)}</ul> : <p className="text-sm text-muted">Nobody has checked this item yet.</p>}</Card>
+              <Card title="Past checks">{e.verifications.length ? <ul className="grid gap-3">{e.verifications.slice(0, 10).map((v) => <li key={v.id} className="flex items-start gap-3 text-sm"><Badge tone={v.result === 'pass' ? 'signal' : v.result === 'fail' ? 'critical' : 'medium'} className="w-24 justify-center">{v.result === 'pass' ? 'Passed' : v.result === 'fail' ? 'Mismatch' : 'Unconfirmed'}</Badge><span className="min-w-0 flex-1 text-muted"><span className="flex flex-wrap items-center gap-2">{v.submitted_name || 'Stored original'}{v.outcome && <OutcomeBadge value={v.outcome} />}</span><span className="block text-[13px] text-faint">{v.user.name}, <When at={v.created_at} /></span></span></li>)}</ul> : <p className="text-sm text-muted">Nobody has checked this item yet.</p>}</Card>
             </div>
             <Card title="Chain of custody" description="Select an event to see its hash and signature" action={e.can.transfer && <Button size="sm" icon={ArrowRightLeft} onClick={() => setMoving(true)}>Transfer</Button>} className="self-start">
-              <div className="mb-6"><CustodyCheck check={e.custody_check} /></div><CustodyTimeline events={e.custody} />
+              <div className="mb-6"><CustodyCheck check={e.custody_check} /></div><CustodySigning id={e.id} state={chain} /><CustodyTimeline events={e.custody} chain={chain} />
               <p className="border-t border-line pt-4 text-[13px] leading-relaxed text-faint">A ledger record supports a tamper-evident history. It does not guarantee that a court accepts the evidence, or that the original was true.</p>
             </Card>
           </div>

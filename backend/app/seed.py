@@ -9,7 +9,7 @@ import logging
 import uuid
 from datetime import timedelta
 
-from sqlalchemy import delete, select
+from sqlalchemy import delete, select, update
 from sqlalchemy.orm import Session
 
 from . import crypto
@@ -18,8 +18,8 @@ from .ai import indicators as ioc
 from .audit import audit
 from .config import settings
 from .models import (
-    AuditLog, Base, Campaign, DevLedgerBlock, Evidence, Incident, Investigation, KnownVulnerability, LabCopy, Organization, ResponseTask, Role,
-    SharedIntel, SystemSetting, ThreatAnalysis, User, now,
+    AuditLog, Base, Campaign, ChainContract, ChainEntry, ChainTransaction, DevLedgerBlock, Evidence, Incident, Investigation, KnownVulnerability,
+    LabCopy, Organization, ResponseTask, Role, SharedIntel, SystemSetting, ThreatAnalysis, User, UserWallet, WalletChallenge, now,
 )
 from .permissions import PERMISSIONS, ROLES
 from .routers import intel, investigations, rooms
@@ -289,7 +289,10 @@ def scenario(session: Session, orgs: dict, users: dict) -> None:
     session.commit()
 
 
-KEEP = {Role, Organization, User, AuditLog, SystemSetting, DevLedgerBlock, KnownVulnerability}
+# The blockchain cannot be reset, so what the platform knows about it stays too.
+KEEP = {
+    Role, Organization, User, AuditLog, SystemSetting, DevLedgerBlock, KnownVulnerability, UserWallet, WalletChallenge, ChainContract, ChainTransaction, ChainEntry,
+}
 
 
 def reset(session: Session, user_id=None) -> dict:
@@ -304,6 +307,7 @@ def reset(session: Session, user_id=None) -> dict:
             session.execute(delete(User).where(User.org_id.in_(generated)))
         elif table is Organization.__table__:
             session.execute(delete(Organization).where(Organization.dataset_id.is_not(None)))
+    session.execute(update(ChainTransaction).values(link=""))  # the records they belong to are gone
     session.commit()
     session.expunge_all()
     for key in files:
