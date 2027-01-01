@@ -247,7 +247,7 @@ def execute(session: Session, user: User, key: str) -> tuple[DemoRun, str | None
     record = DemoRun(test_key=key, status=status, input=test.input, expected=test.expected, actual=actual,
                      duration_ms=round((time.perf_counter() - run.started) * 1000), logs=run.logs, user_id=user.id)
     session.add(record)
-    audit(session, user, "demo.test", key, f"{status}: {actual}")
+    audit(session, user, "demo.test", key, f"{status}: {actual}", entity=record)
     session.commit()
     session.refresh(record)
     return record, focus

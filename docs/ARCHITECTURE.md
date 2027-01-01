@@ -4,13 +4,15 @@
 flowchart LR
   B[Browser<br>React] -->|HTTPS or localhost| W[nginx<br>website and /api proxy]
   W --> A[FastAPI<br>one process]
-  A --> P[(PostgreSQL<br>records)]
+  A --> P[(PostgreSQL or Cloudflare D1<br>records)]
   A --> V[(Evidence vault<br>AES-256-GCM files)]
   A -->|hashes only| L[Hyperledger Besu<br>4 validators, 6 contracts]
   B -.->|asks for a signature| X[MetaMask]
   X -->|signed transaction| L
   A -.->|optional| M[Gemini or Ollama]
 ```
+
+`DATABASE_BACKEND` in `.env` chooses the database. How D1 is used is described in [Cloudflare D1](D1.md).
 
 Without Docker, SQLite replaces PostgreSQL and a signed development ledger replaces Besu. The rest of the code is the same.
 
@@ -32,6 +34,9 @@ Without Docker, SQLite replaces PostgreSQL and a signed development ledger repla
 | `ai/` | Indicator extraction, the rule engine, and optional AI models |
 | `datalab/` | SENTINEL DATA LAB: generator, scenarios, importer, live sources, data quality and the automated tests |
 | `chain/` | Wallet records: contracts, linked wallets, prepared transactions, and the worker that checks every receipt |
+| `d1/` | Cloudflare D1: calls, local copy, migrations, moving data, backup ([details](D1.md)) |
+| `audit.py` | The security audit log: who did what to which record, previous and new values, and the hash chain |
+| `logs.py` | Application logs: one JSON line per event, with a level and a request ID |
 | `ledger/` | One interface with two versions: `dev` and `besu` |
 | `crypto.py` | File encryption, hashing, and signing keys |
 | `out.py` | The shape of every JSON answer, including what is hidden from whom |
@@ -42,7 +47,7 @@ The menu hides what a role cannot use, but that is only for convenience. The API
 
 ## Data model
 
-The schema has 45 tables, created by the Alembic migrations in `backend/migrations/`. They run when the API starts.
+The schema has 45 tables, created by the Alembic migrations in `backend/migrations/versions/`, or with Cloudflare D1 by the files in `backend/migrations/d1/`. They run when the API starts.
 
 - **People:** roles, organizations, users
 - **Incidents:** incidents, incident events, indicators, incident indicators, relationships, campaigns

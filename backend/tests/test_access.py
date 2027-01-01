@@ -157,20 +157,52 @@ def test_user_management(app, admin):
     assert admin.patch(f"/api/users/{admin.me['id']}", json={"active": False}).status_code == 400
 
 
+TRIGGER = "CREATE TRIGGER audit_logs_no_update BEFORE UPDATE ON audit_logs BEGIN SELECT RAISE(ABORT, 'Entries of the audit log cannot be changed'); END"
+PROTECTION = {  # how to remove and restore it
+    "sqlite": ("DROP TRIGGER audit_logs_no_update", TRIGGER),
+    "postgresql": ("ALTER TABLE audit_logs DISABLE TRIGGER audit_logs_protect", "ALTER TABLE audit_logs ENABLE TRIGGER audit_logs_protect"),
+}
+
+
+def tamper(db, entry_id, detail):
+    """What somebody with full control of the database could do: remove the protection and change an entry."""
+    from sqlalchemy import text
+
+    from app.db import engine, replica
+
+    remove, restore = PROTECTION[engine.dialect.name]
+    change = "UPDATE audit_logs SET detail = {} WHERE id = {}"
+    if replica:
+        from conftest import D1
+
+        for sql, values in ((remove, ()), (change.format("?", "?"), (detail, entry_id)), (restore, ())):
+            D1.query(sql, *values)
+        replica.reload()
+        return
+    db.execute(text(remove))
+    db.execute(text(change.format(":detail", ":id")), {"detail": detail, "id": entry_id})
+    db.execute(text(restore))
+    db.commit()
+
+
 def test_audit_log_records_and_detects_changes(admin, db):
-    from sqlalchemy import select, update
+    from sqlalchemy import delete, select, update
+    from sqlalchemy.exc import DBAPIError
 
     from app.models import AuditLog
 
     assert admin.get("/api/audit?action=auth.login").json()["total"] > 0
     assert admin.get("/api/audit/check").json()["intact"]
     entry = db.scalar(select(AuditLog).order_by(AuditLog.id).limit(1))
-    original = entry.detail
-    db.execute(update(AuditLog).where(AuditLog.id == entry.id).values(detail="nothing happened"))
-    db.commit()
+    entry_id, original = entry.id, entry.detail
+    for statement in (update(AuditLog).values(detail="nothing happened"), delete(AuditLog)):
+        with pytest.raises(DBAPIError):  # the database itself refuses
+            db.execute(statement.where(AuditLog.id == entry_id))
+        db.rollback()
+
+    tamper(db, entry_id, "nothing happened")
     result = admin.get("/api/audit/check").json()
-    db.execute(update(AuditLog).where(AuditLog.id == entry.id).values(detail=original))
-    db.commit()
+    tamper(db, entry_id, original)
     assert not result["intact"] and "changed" in result["problem"]
     assert admin.get("/api/audit/check").json()["intact"]
 

@@ -1,4 +1,4 @@
-# The full stack: PostgreSQL, a permissioned Hyperledger Besu network, the API and the website.
+# The full stack: PostgreSQL or Cloudflare D1, a permissioned Hyperledger Besu network, the API and the website.
 # Run scripts/setup first: it creates .env with random secrets. Every port is bound to this computer only.
 name: sentinel-core-platform
 
@@ -111,8 +111,12 @@ services:
       postgres: { condition: service_healthy }
       besu: { condition: service_healthy }
       besu-validators: { condition: service_completed_successfully }
+    # Only the API receives the Cloudflare values. The website never does.
+    env_file: [{ path: cloudflare-d1.env, required: false }]
     environment:
-      DATABASE_URL: postgresql+pg8000://sentinel:${POSTGRES_PASSWORD}@postgres:5432/sentinel
+      # postgres, or d1 for Cloudflare D1 (needs cloudflare-d1.env, see docs/D1.md)
+      DATABASE_BACKEND: ${DATABASE_BACKEND:-postgres}
+      DATABASE_URL: postgresql+pg8000://sentinel:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DATABASE:-sentinel}
       DATA_DIR: /data
       LEDGER_MODE: besu
       BESU_URL: http://besu:8545

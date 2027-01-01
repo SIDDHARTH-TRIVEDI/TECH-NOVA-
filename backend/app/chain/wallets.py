@@ -82,7 +82,7 @@ def link(session: Session, user: User, challenge_id, signature: str) -> UserWall
         raise HTTPException(409, "This request is no longer valid. Connect the wallet again")
     item.used_at = now()  # one attempt, whatever its result
     if signer_of(item.message, signature) != item.address:
-        audit(session, user, "wallet.link", item.address, "The signature does not belong to this wallet", "denied")
+        audit(session, user, "wallet.link", item.address, "The signature does not belong to this wallet", "denied", entity=item)
         session.commit()
         raise HTTPException(403, "The signature does not belong to this wallet")
     check_free(session, user, item.address)
@@ -90,7 +90,7 @@ def link(session: Session, user: User, challenge_id, signature: str) -> UserWall
     session.add(wallet)
     admins = [u for u in session.scalars(select(User).where(User.active)) if can(u.role, "wallet.manage")]
     notify(session, admins, f"Wallet waiting for approval: {user.full_name}", item.address, "/app/blockchain", skip=user)
-    audit(session, user, "wallet.link", item.address, "Control of the wallet proved by a signature")
+    audit(session, user, "wallet.link", item.address, "Control of the wallet proved by a signature", entity=wallet)
     session.commit()
     return wallet
 
@@ -102,7 +102,7 @@ def decide(session: Session, wallet: UserWallet, admin: User, approve: bool) -> 
         raise HTTPException(409, "The role of this account does not sign anything on the blockchain")
     wallet.status, wallet.decided_by, wallet.decided_at = "approved" if approve else "revoked", admin, now()
     notify(session, [wallet.user], "Your wallet was approved" if approve else "Your wallet was not approved", wallet.address, "/app/blockchain", skip=admin)
-    audit(session, admin, "wallet.approve" if approve else "wallet.reject", wallet.address, wallet.user.full_name)
+    audit(session, admin, "wallet.approve" if approve else "wallet.reject", wallet.address, wallet.user.full_name, entity=wallet)
     session.commit()
     return wallet
 
@@ -114,7 +114,7 @@ def revoke(session: Session, wallet: UserWallet, by: User) -> UserWallet:
         wallet.decided_by, wallet.decided_at = by, now()
         notify(session, [wallet.user], "Your wallet was removed", wallet.address, "/app/blockchain")
     wallet.status = "revoked"
-    audit(session, by, "wallet.revoke", wallet.address, wallet.user.full_name)
+    audit(session, by, "wallet.revoke", wallet.address, wallet.user.full_name, entity=wallet)
     session.commit()
     return wallet
 
@@ -139,7 +139,7 @@ def synchronize(session: Session) -> int:
             session.commit()
             wallet.access_tx = node.transact(data, to)["transactionHash"]
         wallet.roles = roles
-        audit(session, None, "wallet.roles", wallet.address, f"{wallet.user.full_name}: " + (", ".join(roles) or "all roles withdrawn"), label="Blockchain service")
+        audit(session, None, "wallet.roles", wallet.address, f"{wallet.user.full_name}: " + (", ".join(roles) or "all roles withdrawn"), label="Blockchain service", entity=wallet, tx=wallet.access_tx)
         session.commit()
     # Also wallets from before the platform's account had test ETH.
     for wallet in session.scalars(select(UserWallet).where(UserWallet.status == "approved", UserWallet.funding_tx.is_(None))).unique():

@@ -66,7 +66,7 @@ def create(session: Session, user: User, data: dict, extra_indicators: list[dict
                    f"/app/incidents/{incident.id}", skip=user)
         if origin == "live":
             early_warning.run(session)
-        audit(session, user, "incident.create", incident.reference, incident.title)
+        audit(session, user, "incident.create", incident.reference, incident.title, entity=incident)
     session.flush()
     return incident
 

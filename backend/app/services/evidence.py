@@ -10,6 +10,7 @@ from sqlalchemy.orm import Session
 
 from .. import crypto
 from ..audit import audit, next_number
+from ..db import outcome_unknown
 from ..ledger import LedgerUnavailable, get_ledger
 from ..models import (
     CustodyTransfer,
@@ -58,11 +59,12 @@ def create(
         custody.register(session, evidence)
         custody.append(session, evidence, user, "integrity_registered", f"Sent to: {get_ledger().label}")
         log_activity(session, investigation, user, f"Added evidence {evidence.reference} ({name})")
-        audit(session, user, "evidence.upload", evidence.reference, name)
+        audit(session, user, "evidence.upload", evidence.reference, name, entity=evidence)
         session.commit()
-    except BaseException:
+    except BaseException as error:
         session.rollback()
-        crypto.discard(str(evidence_id))
+        if not outcome_unknown(error):  # otherwise the record may exist, and it needs its file
+            crypto.discard(str(evidence_id))
         raise
     return evidence
 
@@ -139,7 +141,7 @@ def verify(session: Session, evidence: Evidence, user: User, submitted: tuple[st
     outcome = {"pass": "integrity verified", "fail": "INTEGRITY MISMATCH", "unconfirmed": "matches, ledger not confirmed"}[result]
     custody.append(session, evidence, user, "verified" if result != "fail" else "verification_failed", f"{subject}: {outcome}")
     log_activity(session, evidence.investigation, user, f"Verified {evidence.reference}: {outcome}")
-    audit(session, user, "evidence.verify", evidence.reference, outcome, "success" if result != "fail" else "alert")
+    audit(session, user, "evidence.verify", evidence.reference, outcome, "success" if result != "fail" else "alert", entity=evidence)
     session.commit()
     return verification
 
@@ -153,7 +155,7 @@ def open_file(session: Session, evidence: Evidence, user: User, purpose: str):
         raise HTTPException(409, f"{error}. Run a verification to record this.") from None
     custody.append(session, evidence, user, "accessed", {"preview": "Previewed", "download": "Downloaded a copy"}[purpose])
     log_activity(session, evidence.investigation, user, f"Opened {evidence.reference}")
-    audit(session, user, f"evidence.{purpose}", evidence.reference)
+    audit(session, user, f"evidence.{purpose}", evidence.reference, entity=evidence)
     session.commit()
     return crypto.read(str(evidence.id))
 
@@ -177,7 +179,7 @@ def request_transfer(session: Session, evidence: Evidence, user: User, to_id, re
         user_id=recipient.id, title=f"Custody transfer waiting: {evidence.reference}",
         body=f"{user.full_name}: {reason}", link=f"/app/evidence/{evidence.id}",
     ))
-    audit(session, user, "custody.request", evidence.reference, f"To {recipient.full_name}")
+    audit(session, user, "custody.request", evidence.reference, f"To {recipient.full_name}", entity=evidence)
     session.commit()
     return transfer
 
@@ -204,6 +206,6 @@ def decide_transfer(session: Session, transfer: CustodyTransfer, user: User, dec
             user_id=transfer.from_id, title=f"Transfer {decision}: {evidence.reference}", body=detail,
             link=f"/app/evidence/{evidence.id}",
         ))
-    audit(session, user, f"custody.{decision}", evidence.reference, detail)
+    audit(session, user, f"custody.{decision}", evidence.reference, detail, entity=evidence)
     session.commit()
     return transfer

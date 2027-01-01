@@ -59,7 +59,7 @@ def authenticate(session: Session, email: str, password: str) -> User:
         session.commit()
         raise HTTPException(401, "Wrong email or password")
     login_limit.clear(f"{client_ip.get()}|{email}")
-    audit(session, user, "auth.login")
+    audit(session, user, "auth.login", entity=user)
     session.commit()
     return user
 
@@ -146,7 +146,7 @@ def google_callback(
     user.google_sub = claims["sub"]
     if user.must_change_password:  # the administrator knows this password, so it stops working
         user.password_hash, user.must_change_password = hash_password(secrets.token_hex(32)), False
-    audit(session, user, "auth.login", detail="Google, first time" if first else "Google")
+    audit(session, user, "auth.login", detail="Google, first time" if first else "Google", entity=user)
     session.commit()
     response = back_to_site()
     start_session(response, user)
@@ -163,7 +163,7 @@ def token(form: Annotated[OAuth2PasswordRequestForm, Depends()], session: Db):
 def logout(response: Response, session: Db, user: Annotated[User | None, Depends(find_user)]):
     if user:
         user.session_version += 1  # ends the session everywhere, not only in this browser
-        audit(session, user, "auth.logout")
+        audit(session, user, "auth.logout", entity=user)
         session.commit()
     response.delete_cookie(COOKIE, httponly=True, samesite="strict", secure=settings.cookie_secure)
 
@@ -185,7 +185,7 @@ def change_password(body: PasswordIn, response: Response, session: Db, user: Sig
     user.password_hash = hash_password(body.new_password)
     user.must_change_password = False
     user.session_version += 1
-    audit(session, user, "auth.password_change")
+    audit(session, user, "auth.password_change", entity=user)
     session.commit()
     start_session(response, user)
     return out.me(user)

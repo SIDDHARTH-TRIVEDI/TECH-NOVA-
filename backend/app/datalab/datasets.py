@@ -98,7 +98,7 @@ def finish(session: Session, dataset: Dataset, user: User, action: str) -> Datas
     session.flush()
     dataset.quality = quality.check(session, dataset)
     numbers = counts(session, dataset.id)
-    audit(session, user, action, dataset.reference, f"{dataset.label}: {numbers['incidents']} incidents, {numbers['evidence']} evidence files, {numbers['records']} imported rows")
+    audit(session, user, action, dataset.reference, f"{dataset.label}: {numbers['incidents']} incidents, {numbers['evidence']} evidence files, {numbers['records']} imported rows", entity=dataset)
     session.commit()
     return dataset
 
@@ -172,7 +172,7 @@ def _build(session: Session, user: User, dataset: Dataset, plan: dict) -> None:
             incidents.add_event(made[key], lead, f"Linked to investigation {case.reference}")
         if item["note"]:
             session.add(InvestigationNote(investigation_id=case.id, user=lead, kind="observation", text=item["note"]))
-        audit(session, user, "investigation.create", case.reference, f"{case.title} ({dataset.reference})")
+        audit(session, user, "investigation.create", case.reference, f"{case.title} ({dataset.reference})", entity=case)
         session.commit()
         first = None
         for (name, data, about), happened in item["files"]:
@@ -292,7 +292,7 @@ def export(session: Session, dataset: Dataset, user: User, form: str) -> tuple[b
                     "source": dataset.source, "created_at": dataset.created_at},
     }
     imported = records(session, dataset, 5000)
-    audit(session, user, "datalab.export", dataset.reference, form)
+    audit(session, user, "datalab.export", dataset.reference, form, entity=dataset)
     if form == "json":
         body = json.dumps(head | parts | {"records": [r["data"] for r in imported]}, default=str, ensure_ascii=False, indent=2)
         return body.encode(), "application/json", f"{dataset.reference}.json"
@@ -360,9 +360,9 @@ def reset(session: Session, user: User, ids: list[uuid.UUID]) -> list[dict]:
         raise HTTPException(409, f"Nothing was deleted. {'; '.join(kept[:3])}. Move or remove that first")
     result = []
     for dataset in chosen:
-        reference, name = dataset.reference, dataset.name
+        dataset_id, reference, name = dataset.id, dataset.reference, dataset.name
         removed = remove(session, dataset)
-        audit(session, user, "datalab.reset", reference, f"Removed “{name}”: {removed['incidents']} incidents, {removed['evidence']} evidence files")
+        audit(session, user, "datalab.reset", reference, f"Removed “{name}”: {removed['incidents']} incidents, {removed['evidence']} evidence files", entity=("datasets", dataset_id))
         session.commit()
         result.append({"reference": reference, "name": name, "removed": removed})
     return result

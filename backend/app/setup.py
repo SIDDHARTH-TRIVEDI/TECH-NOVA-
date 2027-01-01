@@ -26,5 +26,5 @@ def create_administrator(session: Session, email: str, password: str, name: str,
     user = User(id=user_id, email=email, full_name=name, title="Administrator", role="admin", org=org, password_hash=hash_password(password),
                 public_key=public_key, signing_key=signing_key)
     session.add(user)
-    audit(session, None, "auth.create_admin", email, label=source)
+    audit(session, None, "auth.create_admin", email, label=source, entity=user)
     return user

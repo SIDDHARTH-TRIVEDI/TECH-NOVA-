@@ -202,7 +202,7 @@ def update_incident(incident_id: uuid.UUID, body: IncidentPatch, session: Db, us
     for text in changes:
         service.add_event(incident, user, text)
     if changes:
-        audit(session, user, "incident.update", incident.reference, "; ".join(changes))
+        audit(session, user, "incident.update", incident.reference, "; ".join(changes), entity=incident)
     session.commit()
     return out.incident_detail(incident, user)
 
@@ -225,7 +225,7 @@ def add_indicators(incident_id: uuid.UUID, body: list[IndicatorIn], session: Db,
     count = service.add_indicators(session, incident, user, [i.model_dump() for i in body])
     if not count:
         raise HTTPException(409, "The incident already has this indicator")
-    audit(session, user, "incident.indicators", incident.reference, f"Added {count}")
+    audit(session, user, "incident.indicators", incident.reference, f"Added {count}", entity=incident)
     session.commit()
     return out.incident_detail(incident, user)
 
@@ -256,7 +256,7 @@ def generate_plan(incident_id: uuid.UUID, session: Db, user: allow("incident.man
     if session.scalar(select(ResponsePlan).where(ResponsePlan.incident_id == incident.id)):
         raise HTTPException(409, "This incident already has a response plan")
     service.make_plan(session, incident, user)
-    audit(session, user, "response.plan", incident.reference)
+    audit(session, user, "response.plan", incident.reference, entity=incident)
     session.commit()
     return read_incident(incident_id, session, user)
 
@@ -318,7 +318,7 @@ def update_task(task_id: uuid.UUID, body: TaskPatch, session: Db, user: CurrentU
         service.add_event(incident, user, f"Assigned “{task.title}” to {person.full_name}" if person else f"Unassigned “{task.title}”")
     if body.status:
         service.set_task_status(session, task, user, body.status)
-    audit(session, user, "task.update", incident.reference, f"{task.title}: {task.status}")
+    audit(session, user, "task.update", incident.reference, f"{task.title}: {task.status}", entity=task)
     session.commit()
     session.refresh(task)
     return out.task(task)

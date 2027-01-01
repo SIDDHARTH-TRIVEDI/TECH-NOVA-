@@ -1,23 +1,34 @@
 """Settings come from the environment or .env. Missing secrets are generated once, outside the project."""
 
+import hashlib
 import json
 import os
+import re
 import secrets
 from pathlib import Path
 from typing import Literal
 
+from pydantic import SecretStr
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 ENV_FILE = Path(__file__).resolve().parents[2] / ".env"
+D1_ENV_FILE = ENV_FILE.with_name("cloudflare-d1.env")
 SECRET_BYTES = {"jwt_secret": 32, "master_key": 32, "besu_signer_key": 32}
 
 
 class Settings(BaseSettings):
-    model_config = SettingsConfigDict(env_file=ENV_FILE, extra="ignore", env_ignore_empty=True)
+    model_config = SettingsConfigDict(env_file=(ENV_FILE, D1_ENV_FILE), extra="ignore", env_ignore_empty=True)
 
     # Outside the project folder by default, so keys and evidence never sync to a cloud drive or git.
     data_dir: Path = Path.home() / ".sentinel-core-data"
     database_url: str = ""
+    # "d1" keeps all records in Cloudflare D1. Empty: decided by DATABASE_URL.
+    database_backend: Literal["", "postgres", "sqlite", "d1"] = ""
+    cloudflare_account_id: str = ""
+    d1_database_id: str = ""
+    cloudflare_api_token: SecretStr = SecretStr("")  # only ever used by the server
+    server_database_url: str = ""  # with "d1": the PostgreSQL database from DATABASE_URL, for moving data
+    cloudflare_api_url: str = "https://api.cloudflare.com/client/v4"
 
     jwt_secret: str = ""
     master_key: str = ""  # 32 bytes as hex: wraps every evidence key and signing key
@@ -81,10 +92,34 @@ def _fill_secrets(settings: Settings) -> None:
         setattr(settings, name, stored[name])
 
 
+def _choose_database(settings: Settings) -> None:
+    """Problems are reported by the name of the setting. Its value is never shown."""
+    if settings.database_backend == "d1":
+        expected = {
+            "CLOUDFLARE_ACCOUNT_ID": (settings.cloudflare_account_id, r"[0-9a-f]{32}", "32 letters and digits"),
+            "D1_DATABASE_ID": (settings.d1_database_id, r"[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}", "a database ID with four hyphens"),
+            "CLOUDFLARE_API_TOKEN": (settings.cloudflare_api_token.get_secret_value(), r"[\w-]{20,}", "an API token with the permission D1 > Edit"),
+        }
+        problems = [f"{name} is missing" if not value else f"{name} is not {kind}"
+                    for name, (value, pattern, kind) in expected.items() if not re.fullmatch(pattern, value, re.I)]
+        if problems:
+            raise SystemExit(f"DATABASE_BACKEND=d1 needs a complete cloudflare-d1.env (see cloudflare-d1.env.example): {', '.join(problems)}")
+        settings.server_database_url = settings.database_url
+        # A copy belongs to one D1 database, so changing the ID can never mix two of them.
+        name = hashlib.sha256(settings.d1_database_id.lower().encode()).hexdigest()[:8]
+        settings.database_url = f"sqlite:///{(settings.data_dir / f'd1-copy-{name}.db').as_posix()}"
+        return
+    if not settings.database_url:
+        settings.database_url = f"sqlite:///{(settings.data_dir / 'sentinel.db').as_posix()}"
+    actual = "sqlite" if settings.database_url.startswith("sqlite") else "postgres"
+    if settings.database_backend and settings.database_backend != actual:
+        raise SystemExit(f"DATABASE_BACKEND={settings.database_backend} does not fit DATABASE_URL")
+    settings.database_backend = actual
+
+
 settings = Settings()
 settings.data_dir.mkdir(parents=True, exist_ok=True)
 _fill_secrets(settings)
-if not settings.database_url:
-    settings.database_url = f"sqlite:///{(settings.data_dir / 'sentinel.db').as_posix()}"
+_choose_database(settings)
 VAULT = settings.data_dir / "vault"
 VAULT.mkdir(exist_ok=True)

@@ -66,7 +66,7 @@ print("live mode works")
 def test_live_mode_starts_empty_and_is_set_up_once():
     # Demo mode is read at the start, so live mode needs a process of its own.
     with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as folder:
-        env = os.environ | {"DEMO_MODE": "false", "DATA_DIR": folder, "DATABASE_URL": f"sqlite:///{Path(folder, 'live.db').as_posix()}", "LEDGER_MODE": "dev"}
+        env = os.environ | {"DEMO_MODE": "false", "DATA_DIR": folder, "DATABASE_BACKEND": "sqlite", "DATABASE_URL": f"sqlite:///{Path(folder, 'live.db').as_posix()}", "LEDGER_MODE": "dev"}
         run = subprocess.run([sys.executable, "-c", LIVE], env=env, cwd=Path(__file__).parents[1], capture_output=True, text=True, timeout=110)
     assert run.returncode == 0 and "live mode works" in run.stdout, run.stderr[-3000:]
 

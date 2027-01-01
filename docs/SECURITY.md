@@ -25,7 +25,9 @@ The records may help a legal process, but this prototype has not been assessed f
 | Wallets | Linked by a signed text that works once and for five minutes, then approved by an administrator. The contracts check the role again. A changed role or closed account loses its rights at once. No private key or secret phrase ever reaches the platform. |
 | Wallet transactions | Prepared by the API and confirmed only after it checked the receipt, the event and the contract. The website cannot confirm anything. |
 | Blockchain node | Only on this computer, without accounts or administrator functions. Browser extensions may use it, websites may not. |
-| Audit log | Hash-linked. The administrator can check that no earlier entry was changed. |
+| Audit log | Every entry names the person, action, record, previous and new values, address, request ID and blockchain transaction. Passwords, keys and long texts are never copied into it. Triggers in the database refuse changes and deletions. Entries are hash-linked, so the administrator can check that no earlier entry was changed. |
+| Application logs | JSON lines with a level and a request ID. No request bodies, query strings, passwords, tokens, keys or values from the database. |
+| Cloudflare D1 (optional) | The API token is only in `cloudflare-d1.env` on the server. It never appears in the website, in answers, logs or error messages. |
 | Shared intelligence | Phone numbers, email addresses and ID numbers are removed first. Access can be ended and every opening is recorded. |
 | Untrusted text | Links are never opened. AI answers are validated and cannot change the evidence behind a score. |
 | Vulnerability feed | One fixed HTTPS address. Every entry is checked before it is stored, and a failed download keeps the last good list. |
@@ -42,7 +44,8 @@ The digital twin only calculates a timeline. It contains no malware, exploits or
 - **The platform's own account decides which wallets may write.** Its key is `BESU_SIGNER_KEY` in `.env`.
 - **Wallet addresses are public on the chain.** Somebody who knows whose address it is can see when that person signed something.
 - **The contracts were tested, but not audited** by an independent security company.
-- **`.env` holds the secrets.** Use a secret manager in production. If the project folder syncs to a cloud drive, so does `.env`.
+- **The audit log is not immutable.** Somebody with full control of the database can remove the triggers. The hash chain then shows the change, unless that person also calculates every later hash again.
+- **`.env` and `cloudflare-d1.env` hold the secrets.** Use a secret manager in production. If the project folder syncs to a cloud drive, so do these files.
 - **Uploaded files are not scanned for malware.** Treat downloaded evidence as dangerous and open it on an isolated computer.
 - **Ending access does not recall copies** that recipients already made.
 - **HTTPS is not included.** Put a reverse proxy with a certificate in front and set `COOKIE_SECURE=true`. All ports are open to this computer only. The optional `tunnel` service is the exception: it makes the site public while it runs.

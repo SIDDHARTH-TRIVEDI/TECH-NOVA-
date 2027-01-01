@@ -27,6 +27,8 @@ The tests create their own databases and their own contract. They do not touch t
 
 Sign in with Google is tested against `tests/fake_google.py`, a local stand-in that checks the secret, the one-time code and PKCE and signs its answers. No internet or Google account is needed.
 
+With `TEST_D1=1` the whole suite uses the code for Cloudflare D1, against a local stand-in. See [Cloudflare D1](D1.md#tests).
+
 ## Browser tests
 
 These flows need demo mode (`DEMO_MODE=true`).

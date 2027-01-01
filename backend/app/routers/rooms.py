@@ -77,7 +77,7 @@ def open_room(body: RoomIn, session: Db, user: allow("room.manage")):
     incident_service.add_event(incident, user, f"Opened emergency room {room.reference}")
     session.flush()
     tell_members(session, room, user, f"Emergency room opened: {room.reference}", room.name)
-    audit(session, user, "room.open", room.reference, room.name)
+    audit(session, user, "room.open", room.reference, room.name, entity=room)
     session.commit()
     return out.room(room, incident_tasks(session, incident.id))
 
@@ -118,7 +118,7 @@ def set_member(room_id: uuid.UUID, body: MemberIn, session: Db, user: allow("roo
         activity(room, user, f"Added {org.name}")
         session.flush()
         tell_members(session, room, user, f"Your organization joined {room.reference}", room.name)
-    audit(session, user, "room.member", room.reference, org.name)
+    audit(session, user, "room.member", room.reference, org.name, entity=room)
     session.commit()
     return {"ok": True}
 
@@ -135,7 +135,7 @@ def remove_member(room_id: uuid.UUID, org_id: uuid.UUID, session: Db, user: allo
         raise HTTPException(409, "This organization still has open tasks. Finish or move them first")
     room.members.remove(member)
     activity(room, user, f"Removed {member.org.name}")
-    audit(session, user, "room.member_remove", room.reference, member.org.name)
+    audit(session, user, "room.member_remove", room.reference, member.org.name, entity=room)
     session.commit()
     return {"ok": True}
 
@@ -149,6 +149,6 @@ def close_room(room_id: uuid.UUID, session: Db, user: allow("room.manage")):
     done = incident_service.progress(incident_tasks(session, room.incident_id))
     activity(room, user, f"Closed the room with {done['done']} of {done['total']} tasks finished")
     incident_service.add_event(room.incident, user, f"Closed emergency room {room.reference}")
-    audit(session, user, "room.close", room.reference)
+    audit(session, user, "room.close", room.reference, entity=room)
     session.commit()
     return {"ok": True}

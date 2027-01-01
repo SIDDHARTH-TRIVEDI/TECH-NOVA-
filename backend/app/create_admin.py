@@ -34,7 +34,7 @@ def main() -> None:
                 raise SystemExit("This account is not an administrator, or it is a demo account")
             user.password_hash, user.active = hash_password(password), True
             user.session_version += 1
-            audit(session, None, "auth.create_admin", email, label="Command line")
+            audit(session, None, "auth.create_admin", email, label="Command line", entity=user)
         else:
             name = input("Full name: ").strip()[:100] or "Administrator"
             create_administrator(session, email, password, name, input("Organization: ").strip()[:100] or "Command Centre")

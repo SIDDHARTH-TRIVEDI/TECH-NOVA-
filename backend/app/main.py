@@ -1,4 +1,6 @@
 import logging
+import time
+import uuid
 from contextlib import asynccontextmanager
 
 from fastapi import Depends, FastAPI, HTTPException, Request
@@ -7,19 +9,19 @@ from fastapi.responses import JSONResponse
 from sqlalchemy import text
 from sqlalchemy.exc import DBAPIError, IntegrityError
 
-from .audit import client_ip
+from . import logs
+from .audit import client_ip, request_id
 from .chain.contracts import NotReady
 from .chain.worker import worker
 from .config import settings
-from .db import read_session, upgrade_database, write_session
+from .db import read_session, replica, upgrade_database, write_session
 from .ledger import LedgerUnavailable, get_ledger
 from .routers import admin, auth, chain, dashboard, datalab, demo, evidence, feed, incidents, intel, investigations, rooms
 from .seed import prepare
 from .services.custody import recorder
 from .services.feed import updater
 
-logging.basicConfig(level=logging.INFO, format="%(levelname)s %(name)s: %(message)s")
-logging.getLogger("httpx").setLevel(logging.WARNING)
+logs.configure()
 logger = logging.getLogger(__name__)
 
 
@@ -28,6 +30,8 @@ async def lifespan(app: FastAPI):
     upgrade_database()
     with write_session() as session:
         prepare(session)
+    if replica:
+        replica.start()
     recorder.start()
     worker.start()
     updater.start()
@@ -35,6 +39,8 @@ async def lifespan(app: FastAPI):
     updater.stop()
     worker.stop()
     recorder.stop()
+    if replica:
+        replica.stop()
 
 
 app = FastAPI(
@@ -60,7 +66,20 @@ for router in (
 
 @app.middleware("http")
 async def protect(request: Request, call_next):
+    started = time.perf_counter()
     client_ip.set(request.client.host if request.client else "")
+    request_id.set(uuid.uuid4().hex)
+    status = 500
+    try:
+        response = await answer(request, call_next)
+        status = response.status_code
+        response.headers["X-Request-ID"] = request_id.get()
+        return response
+    finally:
+        logs.request_finished(request.method, request.url.path, status, time.perf_counter() - started, client_ip.get())
+
+
+async def answer(request: Request, call_next):
     if request.method not in ("GET", "HEAD", "OPTIONS"):
         length = request.headers.get("content-length", "")
         if "chunked" in request.headers.get("transfer-encoding", "") or (length.isdigit() and int(length) > 501 * 1024 * 1024):
@@ -119,4 +138,7 @@ def health():
             online = ledger.status(session)["online"]
     except DBAPIError:
         raise HTTPException(503, "The database is unavailable") from None
-    return {"status": "ok" if online else "degraded", "ledger": ledger.mode, "ledger_online": online, "demo_mode": settings.demo_mode}
+    # Without D1 everything can still be read, so the service stays up. Docker asks every few seconds: no call to D1 here.
+    saving = replica.online if replica else True
+    return {"status": "ok" if online and saving else "degraded", "ledger": ledger.mode, "ledger_online": online, "demo_mode": settings.demo_mode,
+            "database": settings.database_backend, "database_online": saving}

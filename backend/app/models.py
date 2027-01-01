@@ -609,7 +609,7 @@ class Notification(Base):
 
 
 class AuditLog(Base):
-    """Hash-linked, so editing or removing an earlier row is detectable."""
+    """Hash-linked, so editing or removing an earlier row is detectable. Triggers in the database refuse both."""
 
     __tablename__ = "audit_logs"
     id: Mapped[int] = mapped_column(primary_key=True, autoincrement=False)
@@ -624,6 +624,13 @@ class AuditLog(Base):
     created_at: Mapped[datetime] = mapped_column(index=True)
     previous_hash: Mapped[str] = mapped_column(String(64))
     entry_hash: Mapped[str] = mapped_column(String(64))
+    # Since revision 0006. Older entries have none of these, and their hash does not cover them.
+    module: Mapped[str | None] = mapped_column(String(20))
+    entity_type: Mapped[str | None] = mapped_column(String(40))  # the table
+    entity_id: Mapped[str | None] = mapped_column(String(64), index=True)
+    changes: Mapped[list | None] = mapped_column(JSON(none_as_null=True))  # previous and new values
+    request_id: Mapped[str | None] = mapped_column(String(36))
+    tx_hash: Mapped[str | None] = mapped_column(String(66))  # the blockchain transaction
 
 
 class TwinRun(Base):

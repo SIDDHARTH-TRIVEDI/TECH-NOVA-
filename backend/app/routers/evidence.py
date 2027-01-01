@@ -211,7 +211,7 @@ def make_copy(evidence_id: uuid.UUID, how: Literal["flip_byte", "append", "edit_
     stem, dot, extension = evidence.filename.rpartition(".")
     copy = LabCopy(id=copy_id, evidence_id=evidence.id, modification=label, filename=f"{stem}-copy{dot}{extension}"[:200], size=size, sha256=sha256)
     session.add(copy)
-    audit(session, user, "lab.copy", evidence.reference, label)
+    audit(session, user, "lab.copy", evidence.reference, label, entity=evidence)
     session.commit()
     return copy_out(copy)
 

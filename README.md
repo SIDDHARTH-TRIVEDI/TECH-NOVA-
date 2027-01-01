@@ -161,17 +161,19 @@ To compare a record, open an evidence item, select **Show proof** next to a cust
 | "Too many attempts" at sign-in | Wait a few minutes. Failed sign-ins are limited. |
 | Evidence cannot be opened | `MASTER_KEY` is different from the one used when the file was added. |
 | Windows blocks the script | Use the full command above, with `-ExecutionPolicy Bypass`. |
+| Nobody can sign in or save, but pages open | With `DATABASE_BACKEND=d1` this means that Cloudflare D1 cannot be reached. Check the internet connection. See [Cloudflare D1](docs/D1.md#limits). |
 | The vulnerability feed is empty | The server needs access to `www.cisa.gov`. It tries again every 10 minutes. |
 | Your records disappeared after a change in `.env` | Check `COMPOSE_PROJECT_NAME`. Each name has a database of its own, and nothing is deleted. |
 | Data looks wrong before a demo | Sign in as the administrator and use **Demo & Testing Centre > Reset demo data**. |
 
-`docker compose logs api` shows errors from the API. `docker compose down` stops everything and keeps the data.
+`docker compose logs api` shows what the API does, one JSON object per line. Every answer has a header `X-Request-ID`, which is also in the logs and in the audit log. `docker compose down` stops everything and keeps the data.
 
 ## Documentation
 
 - [Architecture](docs/ARCHITECTURE.md): parts, data model and main flows
 - [Security and limits](docs/SECURITY.md): what the platform proves, and what it does not
 - [Blockchain and MetaMask](docs/BLOCKCHAIN.md): the Besu network, wallets, smart contracts and the test plan
+- [Cloudflare D1](docs/D1.md): using D1 as the database, moving records, backup and going back
 - [API](docs/API.md): all endpoints
 - [Testing](docs/TESTING.md): automated tests and a manual end-to-end check
 - Data Lab: [generator](docs/data-lab/DATA_GENERATOR_GUIDE.md), [scenarios](docs/data-lab/SCENARIO_GUIDE.md), [dataset format and import](docs/data-lab/DATASET_FORMAT.md), [tests](docs/data-lab/TESTING_GUIDE.md) and [judge demonstration](docs/data-lab/JUDGE_DEMO_GUIDE.md)

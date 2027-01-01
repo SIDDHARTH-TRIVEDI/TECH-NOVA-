@@ -2,6 +2,7 @@
 
 import csv
 import io
+import json
 import secrets
 import uuid
 from datetime import timedelta
@@ -13,7 +14,7 @@ from sqlalchemy import func, select
 
 from .. import out
 from ..ai import providers
-from ..audit import audit, check_chain
+from ..audit import DETAILS, audit, check_chain
 from ..config import settings
 from ..crypto import new_signing_key
 from ..db import Db
@@ -89,7 +90,7 @@ def create_org(body: OrgIn, session: Db, user: allow("org.manage")):
         raise HTTPException(409, "An organization with this name already exists")
     org = Organization(**body.model_dump(exclude={"contact_email"}), contact_email=body.contact_email or "")
     session.add(org)
-    audit(session, user, "org.create", body.name)
+    audit(session, user, "org.create", body.name, entity=org)
     session.commit()
     return out.org(org)
 
@@ -104,7 +105,7 @@ def update_org(org_id: uuid.UUID, body: OrgPatch, session: Db, user: allow("org.
         raise HTTPException(409, "An organization with this name already exists")
     for field, value in changes.items():
         setattr(org, field, value)
-    audit(session, user, "org.update", org.name, ", ".join(changes))
+    audit(session, user, "org.update", org.name, ", ".join(changes), entity=org)
     session.commit()
     return out.org(org) | {"active": org.active}
 
@@ -139,7 +140,7 @@ def create_user(body: UserIn, session: Db, user: allow("user.manage")):
     person = User(id=person_id, email=body.email, full_name=body.full_name, title=body.title, role=body.role, org=org,
                   password_hash=hash_password(body.password or secrets.token_hex(32)), must_change_password=bool(body.password), public_key=public_key, signing_key=signing_key)
     session.add(person)
-    audit(session, user, "user.create", body.email, f"{body.role}, {org.name}")
+    audit(session, user, "user.create", body.email, f"{body.role}, {org.name}", entity=person)
     session.commit()
     return account(person)
 
@@ -160,7 +161,7 @@ def update_user(user_id: uuid.UUID, body: UserPatch, session: Db, user: allow("u
         setattr(person, field, value)
     if password or body.active is False or body.role:
         person.session_version += 1
-    audit(session, user, "user.update", person.email, ", ".join([*changes, *(["password"] if password else [])]))
+    audit(session, user, "user.update", person.email, ", ".join([*changes, *(["password"] if password else [])]), entity=person)
     session.commit()
     return account(person)
 
@@ -195,7 +196,7 @@ def audit_log(session: Db, user: allow("audit.view"), q: Filter = "", action: Fi
     items = session.scalars(query.offset((page - 1) * 50).limit(50))
     return {"total": total, "page": page, "pages": max(1, -(-total // 50)), "items": [
         {"id": a.id, "user": a.user_label, "action": a.action, "outcome": a.outcome, "target": a.target, "detail": a.detail,
-         "ip": a.ip, "created_at": a.created_at, "entry_hash": a.entry_hash} for a in items]}
+         "ip": a.ip, "created_at": a.created_at, "entry_hash": a.entry_hash} | {name: getattr(a, name) for name in DETAILS} for a in items]}
 
 
 @router.get("/audit/check", summary="Check that no earlier entry was changed or removed")
@@ -207,9 +208,10 @@ def audit_check(session: Db, user: allow("audit.view")):
 def audit_export(session: Db, user: allow("audit.view"), q: Filter = "", action: Filter = "", outcome: Filter = "", days: int = 0):
     buffer = io.StringIO()
     writer = csv.writer(buffer)
-    writer.writerow(["ID", "Time (UTC)", "User", "Action", "Outcome", "Target", "Detail", "IP", "Hash"])
+    writer.writerow(["ID", "Time (UTC)", "User", "Action", "Outcome", "Target", "Detail", "IP", "Hash", "Module", "Entity type", "Entity ID", "Changes", "Request ID", "Transaction"])
     for a in session.scalars(audit_query(q, action, outcome, days).limit(10_000)):
-        row = [str(a.id), a.created_at.isoformat(), a.user_label, a.action, a.outcome, a.target, a.detail, a.ip, a.entry_hash]
+        row = [str(a.id), a.created_at.isoformat(), a.user_label, a.action, a.outcome, a.target, a.detail, a.ip, a.entry_hash, a.module or "", a.entity_type or "", a.entity_id or "",
+               json.dumps(a.changes, ensure_ascii=False) if a.changes else "", a.request_id or "", a.tx_hash or ""]
         writer.writerow(["'" + c if c[:1] in ("=", "+", "-", "@", "\t", "\r") else c for c in row])
     return Response("\ufeff" + buffer.getvalue(), media_type="text/csv", headers={"Content-Disposition": 'attachment; filename="sentinel-audit.csv"'})
 
@@ -222,7 +224,7 @@ def read_settings(session: Db, user: CurrentUser):
         "general": general if can(user.role, "settings.manage") else {k: general[k] for k in ("max_upload_mb", "default_visibility", "announcement")},
         "ai": providers.describe(),
         "ledger": {"mode": ledger.mode, "label": ledger.label, "is_blockchain": ledger.is_blockchain} | ledger.status(session),
-        "database": "PostgreSQL" if settings.database_url.startswith("postgresql") else "SQLite (local development)",
+        "database": {"d1": "Cloudflare D1", "postgres": "PostgreSQL", "sqlite": "SQLite (local development)"}[settings.database_backend],
         "storage": "Local vault, AES-256-GCM encrypted", "demo_mode": settings.demo_mode, "session_hours": settings.session_hours,
     }
 

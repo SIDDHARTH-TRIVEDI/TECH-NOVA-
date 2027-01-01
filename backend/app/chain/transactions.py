@@ -67,7 +67,7 @@ def prepare(session: Session, user: User, plan: records.Plan) -> dict:
         if recovered := recover(session, plan):
             session.commit()
             return out(recovered, user) | {"request": None}
-        audit(session, user, "chain.prepare", plan.label, problem, "denied")
+        audit(session, user, "chain.prepare", plan.label, problem, "denied", entity=wallet)
         session.commit()
         raise HTTPException(409, problem)
     tx = ChainTransaction(
@@ -123,7 +123,7 @@ def submitted(session: Session, tx: ChainTransaction, tx_hash: str) -> ChainTran
     tx.tx_hash, tx.status, tx.submitted_at, tx.error, tx.finished_at = tx_hash, "submitted", now(), None, None
     for entry in tx.entries:
         entry.active = True
-    audit(session, tx.user, "chain.submit", tx.label, f"{NAMES[tx.kind]}, {tx_hash}")
+    audit(session, tx.user, "chain.submit", tx.label, f"{NAMES[tx.kind]}, {tx_hash}", entity=tx, tx=tx_hash)
     session.commit()
     return tx
 
@@ -141,10 +141,10 @@ def finish(session: Session, tx: ChainTransaction, status: str, error: str | Non
     for entry in tx.entries:
         entry.active = status == "confirmed"
     if status == "confirmed":
-        audit(session, tx.user, "chain.confirm", tx.label, f"{NAMES[tx.kind]}, block {tx.block}, {tx.tx_hash}")
+        audit(session, tx.user, "chain.confirm", tx.label, f"{NAMES[tx.kind]}, block {tx.block}, {tx.tx_hash}", entity=tx, tx=tx.tx_hash)
     else:
         logger.warning("Blockchain transaction %s (%s, %s) %s: %s", tx.tx_hash or "without a hash", NAMES[tx.kind], tx.label, status, error)
-        audit(session, tx.user, f"chain.{status}", tx.label, f"{NAMES[tx.kind]}: {error}", "failure")
+        audit(session, tx.user, f"chain.{status}", tx.label, f"{NAMES[tx.kind]}: {error}", "failure", entity=tx, tx=tx.tx_hash)
 
 
 def check(session: Session, tx: ChainTransaction) -> str:

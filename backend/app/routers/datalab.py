@@ -139,7 +139,7 @@ def analyze(dataset_id: uuid.UUID, session: Db, user: LabUser):
         get_incident(session, user, first[0]["id"])  # it may have been removed meanwhile
     analysis = ThreatAnalysis(user_id=user.id, input_type=kind, input_text=text, engine=label, uses_ai=uses_ai, result=result, incident_id=first[0]["id"] if first else None, origin="synthetic")
     session.add(analysis)
-    audit(session, user, "copilot.analyze", dataset.reference, f"{result['category']}, {result['risk_score']}/100, {label}")
+    audit(session, user, "copilot.analyze", dataset.reference, f"{result['category']}, {result['risk_score']}/100, {label}", entity=analysis)
     session.commit()
     session.refresh(analysis)
     return out.analysis(analysis) | {"mode": "AI_MODEL" if uses_ai else "RULE_BASED_DEMO"}
@@ -325,7 +325,7 @@ def next_test(run_id: uuid.UUID, session: Db, user: LabUser):
     if len(run.results) == len(run.planned):
         run.finished_at = now()
         totals = suite.out(run)["totals"]
-        audit(session, user, "datalab.test_run", run.reference, ", ".join(f"{n} {s}" for s, n in totals.items()), "success" if not totals["FAIL"] else "alert")
+        audit(session, user, "datalab.test_run", run.reference, ", ".join(f"{n} {s}" for s, n in totals.items()), "success" if not totals["FAIL"] else "alert", entity=run)
     session.commit()
     return suite.out(run)
 

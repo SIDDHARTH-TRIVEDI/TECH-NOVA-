@@ -3,10 +3,13 @@
 By default SQLite and the development ledger are used. To test the full stack:
   TEST_POSTGRES_URL=postgresql+pg8000://user:password@127.0.0.1:5442/postgres
   TEST_BESU_URL=http://127.0.0.1:8555
+To test with the database code for Cloudflare D1, against a local stand-in with D1's limits:
+  TEST_D1=1
 """
 
 import os
 import secrets
+import sys
 import tempfile
 from pathlib import Path
 
@@ -14,7 +17,7 @@ WORKER = os.environ.get("PYTEST_XDIST_WORKER", "main")
 FOLDER = tempfile.TemporaryDirectory(prefix=f"sentinel-test-{WORKER}-", ignore_cleanup_errors=True)
 POSTGRES, BESU = os.environ.get("TEST_POSTGRES_URL"), os.environ.get("TEST_BESU_URL")
 os.environ |= {
-    "DATA_DIR": FOLDER.name, "DATABASE_URL": f"sqlite:///{Path(FOLDER.name, 'test.db').as_posix()}", "DEMO_MODE": "true", "THREAT_FEED": "false",
+    "DATA_DIR": FOLDER.name, "DATABASE_URL": f"sqlite:///{Path(FOLDER.name, 'test.db').as_posix()}", "DATABASE_BACKEND": "sqlite", "DEMO_MODE": "true", "THREAT_FEED": "false",
     "LEDGER_MODE": "besu" if BESU else "dev", "AI_PROVIDER": "local", "GEMINI_API_KEY": "", "WRITES_PER_MINUTE": "100000",
     "JWT_SECRET": secrets.token_hex(32), "MASTER_KEY": secrets.token_hex(32),
     "BESU_SIGNER_KEY": secrets.token_hex(32),  # a new signer gets a new contract
@@ -22,9 +25,36 @@ os.environ |= {
 if BESU:
     os.environ["BESU_URL"] = BESU
 if POSTGRES:
+    os.environ["DATABASE_BACKEND"] = "postgres"
     os.environ["DATABASE_URL"] = POSTGRES.rsplit("/", 1)[0] + f"/sentinel_test_{WORKER}"
 
+D1 = None
+if os.environ.get("TEST_D1"):
+    from fake_d1 import ACCOUNT, DATABASE, TOKEN, FakeD1
+
+    D1 = FakeD1()
+    os.environ |= {"DATABASE_BACKEND": "d1", "CLOUDFLARE_ACCOUNT_ID": ACCOUNT, "D1_DATABASE_ID": DATABASE, "CLOUDFLARE_API_TOKEN": TOKEN, "CLOUDFLARE_API_URL": D1.url}
+
 import pytest  # noqa: E402
+
+
+@pytest.fixture(autouse=True)
+def _both_databases_are_the_same():
+    """In D1 mode: whatever a test did, every table in D1 has to hold exactly what the local copy holds."""
+    yield
+    if D1 and "app.db" in sys.modules:
+        import sqlite3
+
+        from app.db import replica
+        from app.models import Base
+
+        if not D1.query("select 1 from sqlite_master where name = 'audit_logs'"):
+            return  # the application has not started yet
+        copy = sqlite3.connect(replica.path, timeout=30, isolation_level=None)
+        copy.execute("BEGIN IMMEDIATE")  # no save is halfway
+        different = [t for t in Base.metadata.tables if (q := f'select * from "{t}" order by rowid') and D1.query(q) != copy.execute(q).fetchall()]
+        copy.close()
+        assert not different and not replica.stale.is_set()
 
 
 def _postgres(statement: str) -> None:

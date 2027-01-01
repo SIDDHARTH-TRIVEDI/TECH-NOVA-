@@ -104,7 +104,7 @@ def create(body: InvestigationIn, session: Db, user: allow("investigation.manage
         link_incident(session, investigation, incident, user)
     notify(session, [m.user for m in investigation.members], f"Added to investigation {investigation.reference}", investigation.title,
            f"/app/investigations/{investigation.id}", skip=user)
-    audit(session, user, "investigation.create", investigation.reference, investigation.title)
+    audit(session, user, "investigation.create", investigation.reference, investigation.title, entity=investigation)
     session.commit()
     return out.investigation(investigation)
 
@@ -161,7 +161,7 @@ def update(investigation_id: uuid.UUID, body: InvestigationPatch, session: Db, u
                 custody.append(session, evidence, user, "investigation_closed", f"{investigation.reference} closed")
             elif old == "closed":
                 custody.append(session, evidence, user, "investigation_reopened", f"{investigation.reference} reopened")
-        audit(session, user, "investigation.status", investigation.reference, f"{old} → {body.status}")
+        audit(session, user, "investigation.status", investigation.reference, f"{old} → {body.status}", entity=investigation)
     session.commit()
     return out.investigation(investigation)
 
@@ -189,7 +189,7 @@ def add_member(investigation_id: uuid.UUID, user_id: uuid.UUID, session: Db, use
     investigation.members.append(InvestigationMember(user=person))
     log_activity(session, investigation, user, f"Assigned {person.full_name} ({ROLES[person.role][0]})")
     notify(session, [person], f"Added to investigation {investigation.reference}", investigation.title, f"/app/investigations/{investigation.id}")
-    audit(session, user, "investigation.assign", investigation.reference, person.full_name)
+    audit(session, user, "investigation.assign", investigation.reference, person.full_name, entity=investigation)
     session.commit()
     return out.investigation(investigation)
 
@@ -207,7 +207,7 @@ def remove_member(investigation_id: uuid.UUID, user_id: uuid.UUID, session: Db, 
         raise HTTPException(409, "This person holds evidence. Transfer its custody first")
     investigation.members.remove(member)
     log_activity(session, investigation, user, f"Removed {member.user.full_name}")
-    audit(session, user, "investigation.unassign", investigation.reference, member.user.full_name)
+    audit(session, user, "investigation.unassign", investigation.reference, member.user.full_name, entity=investigation)
     session.commit()
     return out.investigation(investigation)
 
@@ -220,7 +220,7 @@ def add_incident(investigation_id: uuid.UUID, incident_id: uuid.UUID, session: D
     if incident in investigation.incidents:
         raise HTTPException(409, "This incident is already linked")
     link_incident(session, investigation, incident, user)
-    audit(session, user, "investigation.link", investigation.reference, incident.reference)
+    audit(session, user, "investigation.link", investigation.reference, incident.reference, entity=investigation)
     session.commit()
     return out.investigation(investigation)
 
@@ -243,7 +243,7 @@ def write_report(investigation_id: uuid.UUID, body: ReportIn, session: Db, user:
     if evidence:
         custody.append(session, evidence, user, "examined", f"Examination recorded: {body.title}")
     log_activity(session, investigation, user, f"Drafted a forensic report: {body.title}")
-    audit(session, user, "report.draft", investigation.reference, body.title)
+    audit(session, user, "report.draft", investigation.reference, body.title, entity=report)
     session.commit()
     return out.report(report)
 
@@ -267,7 +267,7 @@ def finalize(report_id: uuid.UUID, session: Db, user: allow("report.write")):
     report.status, report.finalized_at = "final", now()
     log_activity(session, investigation, user, f"Signed the forensic report: {report.title}")
     notify(session, [investigation.lead], f"Forensic report signed: {investigation.reference}", report.title, f"/app/investigations/{investigation.id}", skip=user)
-    audit(session, user, "report.finalize", investigation.reference, report.title)
+    audit(session, user, "report.finalize", investigation.reference, report.title, entity=report)
     session.commit()
     return out.report(report)
 
@@ -277,7 +277,7 @@ def delete_draft(report_id: uuid.UUID, session: Db, user: allow("report.write"))
     report = own_draft(session, user, report_id)
     investigation = get_investigation(session, user, report.investigation_id)
     log_activity(session, investigation, user, f"Deleted the draft report: {report.title}")
-    audit(session, user, "report.delete", investigation.reference, report.title)
+    audit(session, user, "report.delete", investigation.reference, report.title, entity=report)
     session.delete(report)
     session.commit()
 
@@ -323,7 +323,7 @@ def final_report(investigation_id: uuid.UUID, session: Db, user: CurrentUser):
     content = pdf.build(f"{inv.reference}: {inv.title}", "Investigation report", sections, demo=inv.origin != "live")
     digest = hashlib.sha256(content).hexdigest()
     log_activity(session, inv, user, "Generated the investigation report")
-    audit(session, user, "investigation.report", inv.reference, f"PDF SHA-256 {digest}")
+    audit(session, user, "investigation.report", inv.reference, f"PDF SHA-256 {digest}", entity=inv)
     session.commit()
     return Response(content, media_type="application/pdf", headers={
         "Content-Disposition": f'attachment; filename="{inv.reference}-report.pdf"', "X-Report-SHA256": digest})

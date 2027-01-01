@@ -61,7 +61,7 @@ def analyze(body: AnalysisIn, session: Db, user: allow("copilot.use")):
     analysis = ThreatAnalysis(user_id=user.id, input_type=body.input_type, input_text=text, engine=label,
                               uses_ai=uses_ai, result=result, incident_id=body.incident_id)
     session.add(analysis)
-    audit(session, user, "copilot.analyze", body.input_type, f"{result['category']}, {result['risk_score']}/100, {label}")
+    audit(session, user, "copilot.analyze", body.input_type, f"{result['category']}, {result['risk_score']}/100, {label}", entity=analysis)
     session.commit()
     session.refresh(analysis)
     return out.analysis(analysis)
@@ -236,7 +236,7 @@ def share_intel(body: IntelIn, session: Db, user: allow("intel.share")):
     if orgs:
         readers = readers.where(User.org_id.in_([o.id for o in orgs]))
     notify(session, session.scalars(readers), f"New shared intelligence: {title}", "From " + ("a member organization" if body.hide_source else user.org.name), "/app/sharing")
-    audit(session, user, "intel.share", str(intel.id)[:8], f"{title}, TLP:{body.tlp}, " + (", ".join(o.name for o in orgs) or "all organizations"))
+    audit(session, user, "intel.share", str(intel.id)[:8], f"{title}, TLP:{body.tlp}, " + (", ".join(o.name for o in orgs) or "all organizations"), entity=intel)
     session.commit()
     return out.intel(intel, user)
 
@@ -248,7 +248,7 @@ def open_intel(intel_id: uuid.UUID, session: Db, user: CurrentUser):
         raise HTTPException(404, "This item was not shared with you, or access was revoked")
     if intel.org_id != user.org_id:
         session.add(IntelAccess(intel_id=intel.id, user_id=user.id))
-        audit(session, user, "intel.open", str(intel.id)[:8], intel.title)
+        audit(session, user, "intel.open", str(intel.id)[:8], intel.title, entity=intel)
         session.commit()
         session.refresh(intel)
     return out.intel(intel, user)
@@ -269,7 +269,7 @@ def revoke_intel(intel_id: uuid.UUID, session: Db, user: allow("intel.share"), o
         if intel.revoked_at:
             raise HTTPException(409, "Access was already revoked")
         intel.revoked_at, detail = now(), "For everyone"
-    audit(session, user, "intel.revoke", str(intel.id)[:8], detail)
+    audit(session, user, "intel.revoke", str(intel.id)[:8], detail, entity=intel)
     session.commit()
     return out.intel(intel, user)
 
@@ -297,7 +297,7 @@ def acknowledge(alert_id: uuid.UUID, session: Db, user: allow("alert.manage")):
     if alert.status != "active":
         raise HTTPException(409, "This alert is no longer active")
     alert.status, alert.acknowledged_by = "acknowledged", user
-    audit(session, user, "alert.acknowledge", detail=alert.title)
+    audit(session, user, "alert.acknowledge", detail=alert.title, entity=alert)
     session.commit()
     return {"status": alert.status}
 
@@ -311,6 +311,6 @@ def attach_analysis(analysis_id: uuid.UUID, incident_id: uuid.UUID, session: Db,
     count = incident_service.add_indicators(session, incident, user, analysis.result["indicators"])
     analysis.incident_id = incident.id
     incident_service.add_event(incident, user, f"Attached an analysis by {analysis.engine}: {analysis.result['summary']}", "analysis")
-    audit(session, user, "copilot.attach", incident.reference, f"{plural(count, 'indicator')} added")
+    audit(session, user, "copilot.attach", incident.reference, f"{plural(count, 'indicator')} added", entity=incident)
     session.commit()
     return {"added": count, "incident": out.incident(incident)}

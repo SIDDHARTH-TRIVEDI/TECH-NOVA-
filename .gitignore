@@ -1,5 +1,6 @@
 # secrets and local data
 .env
+cloudflare-d1.env
 *.db
 # python
 .venv/
