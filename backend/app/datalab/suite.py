@@ -506,7 +506,7 @@ def environment(session: Session) -> dict:
         online = ledger.status(session)["online"]
     except LedgerUnavailable:
         online = False
-    return {"mode": "DEMO", "database": session.get_bind().dialect.name, "ledger": ledger.label, "is_blockchain": ledger.is_blockchain, "ledger_online": online, "ai": ai["label"], "uses_ai": ai["uses_ai"]}
+    return {"mode": "DEMO", "database": settings.database_label, "ledger": ledger.label, "is_blockchain": ledger.is_blockchain, "ledger_online": online, "ai": ai["label"], "uses_ai": ai["uses_ai"]}
 
 
 def start(session: Session, user: User, categories: list[str]) -> TestRun:

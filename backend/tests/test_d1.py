@@ -394,6 +394,7 @@ def test_health_and_settings_name_the_database(app, admin):
     names = {"d1": "Cloudflare D1", "postgres": "PostgreSQL", "sqlite": "SQLite (local development)"}
     assert admin.get("/api/health").json()["database"] == settings.database_backend
     assert admin.get("/api/settings").json()["database"] == names[settings.database_backend]
+    assert admin.get("/api/data-lab").json()["environment"]["database"] == names[settings.database_backend]
 
 
 def test_logs_are_json_without_query_strings(app, admin):

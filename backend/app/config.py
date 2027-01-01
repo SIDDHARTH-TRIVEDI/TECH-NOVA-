@@ -74,6 +74,10 @@ class Settings(BaseSettings):
     login_attempts: int = 8
     writes_per_minute: int = 120
 
+    @property
+    def database_label(self) -> str:
+        return {"d1": "Cloudflare D1", "postgres": "PostgreSQL", "sqlite": "SQLite (local development)"}[self.database_backend]
+
 
 def _fill_secrets(settings: Settings) -> None:
     missing = [name for name in SECRET_BYTES if not getattr(settings, name)]

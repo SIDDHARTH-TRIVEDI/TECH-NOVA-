@@ -224,7 +224,7 @@ def read_settings(session: Db, user: CurrentUser):
         "general": general if can(user.role, "settings.manage") else {k: general[k] for k in ("max_upload_mb", "default_visibility", "announcement")},
         "ai": providers.describe(),
         "ledger": {"mode": ledger.mode, "label": ledger.label, "is_blockchain": ledger.is_blockchain} | ledger.status(session),
-        "database": {"d1": "Cloudflare D1", "postgres": "PostgreSQL", "sqlite": "SQLite (local development)"}[settings.database_backend],
+        "database": settings.database_label,
         "storage": "Local vault, AES-256-GCM encrypted", "demo_mode": settings.demo_mode, "session_hours": settings.session_hours,
     }
 

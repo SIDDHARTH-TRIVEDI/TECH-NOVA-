@@ -113,7 +113,7 @@ function Prepare({ overview }: { overview: LabOverview }) {
   const missing = overview.scenarios.filter((s) => !ready(s.key)).map((s) => s.key)
   const env = overview.environment
   const checks: [string, boolean, string][] = [
-    ['Database', true, env.database === 'postgresql' ? 'PostgreSQL' : 'SQLite'], ['Blockchain', env.is_blockchain && env.ledger_online, env.is_blockchain ? (env.ledger_online ? `${env.ledger}, online` : 'The node is offline. Records stay pending') : 'Not used here. The development ledger is not a blockchain'],
+    ['Database', true, env.database], ['Blockchain', env.is_blockchain && env.ledger_online, env.is_blockchain ? (env.ledger_online ? `${env.ledger}, online` : 'The node is offline. Records stay pending') : 'Not used here. The development ledger is not a blockchain'],
     ['AI model', env.uses_ai, env.uses_ai ? env.ai : 'Not set up. The rules answer, labelled RULE_BASED_DEMO'],
   ]
   return (
